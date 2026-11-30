@@ -17,6 +17,7 @@ import '../services/history_service.dart';
 import '../utils/contact_card.dart';
 import '../utils/csv_builder.dart';
 import '../utils/scan_content.dart';
+import '../utils/scan_notices.dart';
 import '../widgets/pro_gate.dart';
 import '../widgets/safety_dialogs.dart';
 
@@ -1180,6 +1181,7 @@ class _ResultPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final notices = ScanNotices.forContent(content);
     return Card(
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       child: Padding(
@@ -1207,7 +1209,16 @@ class _ResultPanel extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: _body(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _body(context),
+                  if (notices.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    WarningBox(messages: notices),
+                  ],
+                ],
+              ),
             ),
             const SizedBox(height: 12),
             Wrap(

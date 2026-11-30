@@ -191,4 +191,38 @@ void main() {
       expect(c.contact!.urls, ['https://acme.example']);
     });
   });
+
+  group('whatsapp', () {
+    test('number is cleaned to digits only', () {
+      expect(CodePayloads.whatsappNumber('+91 98765-43210'), '919876543210');
+      expect(CodePayloads.whatsappNumber('0091 9876543210'), '919876543210');
+    });
+
+    test('too short or too long is rejected', () {
+      expect(CodePayloads.whatsappNumber('12345'), '');
+      expect(CodePayloads.whatsappNumber('1' * 16), '');
+      expect(CodePayloads.whatsapp(number: '12345'), '');
+    });
+
+    test('link without and with a message', () {
+      expect(CodePayloads.whatsapp(number: '+91 98765 43210'), 'https://wa.me/919876543210');
+      expect(
+        CodePayloads.whatsapp(number: '+919876543210', message: 'Hi there'),
+        'https://wa.me/919876543210?text=Hi%20there',
+      );
+    });
+
+    test('error message only for non-empty invalid input', () {
+      expect(CodePayloads.whatsappError(''), isNull);
+      expect(CodePayloads.whatsappError('+91 98765 43210'), isNull);
+      expect(CodePayloads.whatsappError('12'), isNotNull);
+    });
+
+    test('a WhatsApp code scans back as a link to wa.me', () {
+      final c = ScanContent.parse(CodePayloads.whatsapp(number: '+919876543210', message: 'Hello'));
+      expect(c.kind, ScanKind.url);
+      expect(c.uri!.host, 'wa.me');
+      expect(c.uri!.queryParameters['text'], 'Hello');
+    });
+  });
 }

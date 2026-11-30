@@ -68,7 +68,8 @@ Future<void> _launch(BuildContext context, Uri uri, String failureMessage) async
 /// the Scan result and History, so neither route skips the check.
 Future<void> openLinkSafely(BuildContext context, Uri uri) async {
   final s = AppStrings.of(context);
-  final reasons = LinkSafety.reasons(uri);
+  final assessment = LinkSafety.assess(uri);
+  final reasons = assessment.reasons;
   final rest = LinkSafety.restOf(uri);
 
   final proceed = await showDialog<bool>(
@@ -82,6 +83,16 @@ Future<void> openLinkSafely(BuildContext context, Uri uri) async {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _VerdictBanner(
+                level: assessment.level,
+                label: switch (assessment.level) {
+                  LinkLevel.none => s.t('safety.verdictNone'),
+                  LinkLevel.caution => s.t('safety.verdictCaution'),
+                  LinkLevel.danger => s.t('safety.verdictDanger'),
+                },
+                note: s.t('safety.verdictNote'),
+              ),
+              const SizedBox(height: 12),
               Text(s.t('safety.goingTo'), style: text.labelMedium),
               const SizedBox(height: 2),
               Text(
@@ -105,21 +116,39 @@ Future<void> openLinkSafely(BuildContext context, Uri uri) async {
             ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(s.t('common.cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: reasons.isNotEmpty
-                ? FilledButton.styleFrom(
-                    backgroundColor: Theme.of(dialogContext).colorScheme.error,
-                  )
-                : null,
-            child: Text(reasons.isNotEmpty ? s.t('safety.openAnyway') : s.t('common.open')),
-          ),
-        ],
+        // For a likely trick the safe choice (Cancel) is the prominent button
+        // and opening is the small red one.
+        actions: assessment.level == LinkLevel.danger
+            ? [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Theme.of(dialogContext).colorScheme.error,
+                  ),
+                  child: Text(s.t('safety.openAnyway')),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: Text(s.t('common.cancel')),
+                ),
+              ]
+            : [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: Text(s.t('common.cancel')),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  style: reasons.isNotEmpty
+                      ? FilledButton.styleFrom(
+                          backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                        )
+                      : null,
+                  child: Text(
+                    reasons.isNotEmpty ? s.t('safety.openAnyway') : s.t('common.open'),
+                  ),
+                ),
+              ],
       );
     },
   );
@@ -174,4 +203,61 @@ Future<void> confirmAndOpenPayment(
 
   if (proceed != true || !context.mounted) return;
   await _launch(context, uri, s.t('safety.noPaymentApp'));
+}
+
+/// The headline of the "Open this link?" dialog: a colour, an icon and one
+/// line saying how the on-device check came out, with a reminder that the
+/// check is not a guarantee.
+class _VerdictBanner extends StatelessWidget {
+  final LinkLevel level;
+  final String label;
+  final String note;
+
+  const _VerdictBanner({
+    required this.level,
+    required this.label,
+    required this.note,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final (Color color, IconData icon) = switch (level) {
+      LinkLevel.none => (scheme.primary, Icons.check_circle_outline),
+      LinkLevel.caution => (Colors.orange.shade800, Icons.warning_amber_rounded),
+      LinkLevel.danger => (scheme.error, Icons.gpp_bad_outlined),
+    };
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(color.withAlpha(30), scheme.surface),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withAlpha(120)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleSmall
+                      ?.copyWith(color: color, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 2),
+                Text(note, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

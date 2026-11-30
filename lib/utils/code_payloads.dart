@@ -102,6 +102,31 @@ class CodePayloads {
         : fixed;
   }
 
+  // ---------------------------------------------------------------- whatsapp
+
+  /// WhatsApp links want the full international number as digits only: no
+  /// "+", spaces, dashes or leading zeros (a "00" dialling prefix is dropped
+  /// too). Returns '' unless the result has 8 to 15 digits.
+  static String whatsappNumber(String input) {
+    final digits = input.replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^0+'), '');
+    return (digits.length >= 8 && digits.length <= 15) ? digits : '';
+  }
+
+  /// Message for a WhatsApp number field, or null when it is empty or valid.
+  static String? whatsappError(String value) {
+    if (value.trim().isEmpty || whatsappNumber(value).isNotEmpty) return null;
+    return 'Enter the full number with country code, like +91 98765 43210';
+  }
+
+  /// A `https://wa.me/<number>` link that opens a chat, with an optional
+  /// ready-typed message. Scanning it reads back as an ordinary link.
+  static String whatsapp({required String number, String message = ''}) {
+    final n = whatsappNumber(number);
+    if (n.isEmpty) return '';
+    final m = message.trim();
+    return m.isEmpty ? 'https://wa.me/$n' : 'https://wa.me/$n?text=${Uri.encodeComponent(m)}';
+  }
+
   // ----------------------------------------------------------------- contact
 
   /// A vCard for a contact. Needs at least a name, phone, email or

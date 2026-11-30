@@ -17,6 +17,7 @@ import '../services/pro_service.dart';
 import '../services/purchase_service.dart';
 import '../services/settings_service.dart';
 import '../services/share_service.dart';
+import '../widgets/scam_tips_sheet.dart';
 import '../utils/feedback_report.dart';
 
 const _privacyPolicyUrl = 'https://grvthakur.bid/qr-barcode-toolkit/privacy-policy.html';
@@ -210,6 +211,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: Text(s.t('settings.tile')),
                   subtitle: Text(s.t('settings.tileSubtitle')),
                   onTap: _showTileHelp,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.shield_outlined),
+                  title: Text(s.t('settings.safetyTips')),
+                  subtitle: Text(s.t('settings.safetyTipsSubtitle')),
+                  onTap: () => ScamTipsSheet.show(context),
                 ),
                 const Divider(),
                 ListTile(

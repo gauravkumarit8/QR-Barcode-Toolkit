@@ -13,6 +13,7 @@ import 'services/purchase_service.dart';
 import 'services/rewarded_ad_service.dart';
 import 'services/settings_service.dart';
 import 'widgets/banner_ad_widget.dart';
+import 'widgets/scam_tips_sheet.dart';
 
 /// App-wide theme mode, set from persisted settings at startup and updated
 /// live by SettingsScreen. A plain ValueNotifier is enough here — no need
@@ -142,6 +143,7 @@ class _RootShellState extends State<RootShell> {
     // Skipped entirely for Pro users (no ads, so no consent needed).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!ProService.isPro.value) AdService.init();
+      ScamTipsSheet.showOnce(context);
     });
   }
 

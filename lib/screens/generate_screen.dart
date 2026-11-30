@@ -22,11 +22,11 @@ import '../utils/svg_export.dart';
 import '../utils/upi_link.dart';
 import '../widgets/pro_gate.dart';
 
-enum _GenType { text, url, wifi, phone, upi, email, sms, location, contact, barcode }
+enum _GenType { text, url, wifi, phone, upi, email, sms, whatsapp, location, contact, barcode }
 
 enum _WifiEncryption { wpa, wep, none }
 
-enum _BarcodeFormat { code128, ean13, upcA, code39, itf }
+enum _BarcodeFormat { code128, ean13, ean8, upcA, upcE, code39, code93, codabar, itf, itf14 }
 
 class GenerateScreen extends StatefulWidget {
   final ValueNotifier<String?> regeneratePrefill;
@@ -58,6 +58,8 @@ class _GenerateScreenState extends State<GenerateScreen> {
   final _emailBodyController = TextEditingController();
   final _smsNumberController = TextEditingController();
   final _smsMessageController = TextEditingController();
+  final _waNumberController = TextEditingController();
+  final _waMessageController = TextEditingController();
   final _locationController = TextEditingController();
   final _contactNameController = TextEditingController();
   final _contactPhoneController = TextEditingController();
@@ -101,6 +103,8 @@ class _GenerateScreenState extends State<GenerateScreen> {
     _emailBodyController.dispose();
     _smsNumberController.dispose();
     _smsMessageController.dispose();
+    _waNumberController.dispose();
+    _waMessageController.dispose();
     _locationController.dispose();
     _contactNameController.dispose();
     _contactPhoneController.dispose();
@@ -175,6 +179,11 @@ class _GenerateScreenState extends State<GenerateScreen> {
           number: _smsNumberController.text,
           message: _smsMessageController.text,
         );
+      case _GenType.whatsapp:
+        return CodePayloads.whatsapp(
+          number: _waNumberController.text,
+          message: _waMessageController.text,
+        );
       case _GenType.location:
         return CodePayloads.geo(_locationController.text);
       case _GenType.contact:
@@ -197,15 +206,23 @@ class _GenerateScreenState extends State<GenerateScreen> {
 
   bool get _barcodeNeedsDigits =>
       _barcodeFormat == _BarcodeFormat.ean13 ||
+      _barcodeFormat == _BarcodeFormat.ean8 ||
       _barcodeFormat == _BarcodeFormat.upcA ||
-      _barcodeFormat == _BarcodeFormat.itf;
+      _barcodeFormat == _BarcodeFormat.upcE ||
+      _barcodeFormat == _BarcodeFormat.itf ||
+      _barcodeFormat == _BarcodeFormat.itf14;
 
   String get _barcodeHint => switch (_barcodeFormat) {
         _BarcodeFormat.code128 => 'Letters, numbers and symbols',
         _BarcodeFormat.ean13 => '12 or 13 digits',
+        _BarcodeFormat.ean8 => '7 or 8 digits',
         _BarcodeFormat.upcA => '11 or 12 digits',
+        _BarcodeFormat.upcE => '6 to 8 digits',
         _BarcodeFormat.code39 => 'Capital letters, digits and a few symbols',
+        _BarcodeFormat.code93 => 'Capital letters, digits and a few symbols',
+        _BarcodeFormat.codabar => 'Digits and - \$ : / . +  (start and end with A, B, C or D)',
         _BarcodeFormat.itf => 'Digits only, an even number of them',
+        _BarcodeFormat.itf14 => '13 or 14 digits',
       };
 
   bool get _hasData => _selected == _GenType.barcode
@@ -215,9 +232,14 @@ class _GenerateScreenState extends State<GenerateScreen> {
   Barcode get _barcode => switch (_barcodeFormat) {
         _BarcodeFormat.code128 => Barcode.code128(),
         _BarcodeFormat.ean13 => Barcode.ean13(),
+        _BarcodeFormat.ean8 => Barcode.ean8(),
         _BarcodeFormat.upcA => Barcode.upcA(),
+        _BarcodeFormat.upcE => Barcode.upcE(),
         _BarcodeFormat.code39 => Barcode.code39(),
+        _BarcodeFormat.code93 => Barcode.code93(),
+        _BarcodeFormat.codabar => Barcode.codabar(),
         _BarcodeFormat.itf => Barcode.itf(),
+        _BarcodeFormat.itf14 => Barcode.itf14(),
       };
 
   /// [targetWidth] (in pixels) is for print-quality export: the preview is
@@ -877,6 +899,33 @@ class _GenerateScreenState extends State<GenerateScreen> {
             ),
           ],
         );
+      case _GenType.whatsapp:
+        return Column(
+          children: [
+            TextField(
+              controller: _waNumberController,
+              keyboardType: TextInputType.phone,
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                labelText: 'WhatsApp number',
+                helperText: 'Include the country code, like +91 98765 43210',
+                errorText: CodePayloads.whatsappError(_waNumberController.text),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _waMessageController,
+              maxLines: 4,
+              minLines: 1,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                labelText: 'Message (optional)',
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        );
       case _GenType.location:
         return TextField(
           controller: _locationController,
@@ -956,9 +1005,14 @@ class _GenerateScreenState extends State<GenerateScreen> {
               items: const [
                 DropdownMenuItem(value: _BarcodeFormat.code128, child: Text('Code128')),
                 DropdownMenuItem(value: _BarcodeFormat.ean13, child: Text('EAN-13')),
+                DropdownMenuItem(value: _BarcodeFormat.ean8, child: Text('EAN-8')),
                 DropdownMenuItem(value: _BarcodeFormat.upcA, child: Text('UPC-A')),
+                DropdownMenuItem(value: _BarcodeFormat.upcE, child: Text('UPC-E')),
                 DropdownMenuItem(value: _BarcodeFormat.code39, child: Text('Code39')),
+                DropdownMenuItem(value: _BarcodeFormat.code93, child: Text('Code93')),
+                DropdownMenuItem(value: _BarcodeFormat.codabar, child: Text('Codabar')),
                 DropdownMenuItem(value: _BarcodeFormat.itf, child: Text('ITF')),
+                DropdownMenuItem(value: _BarcodeFormat.itf14, child: Text('ITF-14')),
               ],
               onChanged: (v) => setState(() => _barcodeFormat = v ?? _barcodeFormat),
             ),
@@ -997,6 +1051,8 @@ class _GenerateScreenState extends State<GenerateScreen> {
         return 'Email';
       case _GenType.sms:
         return 'SMS';
+      case _GenType.whatsapp:
+        return 'WhatsApp';
       case _GenType.location:
         return 'Location';
       case _GenType.contact:
