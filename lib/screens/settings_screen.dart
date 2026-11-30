@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../l10n/app_strings.dart';
@@ -11,7 +12,9 @@ import '../main.dart'
         hapticFeedbackNotifier,
         soundFeedbackNotifier,
         languageNotifier;
+import '../models/history_item.dart';
 import '../services/ad_service.dart';
+import '../services/history_service.dart';
 import '../services/error_log.dart';
 import '../services/pro_service.dart';
 import '../services/purchase_service.dart';
@@ -19,6 +22,7 @@ import '../services/settings_service.dart';
 import '../services/share_service.dart';
 import '../widgets/scam_tips_sheet.dart';
 import '../utils/feedback_report.dart';
+import '../utils/history_backup.dart';
 
 const _privacyPolicyUrl = 'https://grvthakur.bid/qr-barcode-toolkit/privacy-policy.html';
 const _supportEmail = 'gaurav954624@gmail.com';
@@ -218,6 +222,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   subtitle: Text(s.t('settings.safetyTipsSubtitle')),
                   onTap: () => ScamTipsSheet.show(context),
                 ),
+                ListTile(
+                  leading: const Icon(Icons.upload_file_outlined),
+                  title: Text(s.t('settings.backup')),
+                  subtitle: Text(s.t('settings.backupSubtitle')),
+                  onTap: _backupHistory,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.download_outlined),
+                  title: Text(s.t('settings.restore')),
+                  subtitle: Text(s.t('settings.restoreSubtitle')),
+                  onTap: _restoreHistory,
+                ),
                 const Divider(),
                 ListTile(
                   leading: const Icon(Icons.share_outlined),
@@ -313,6 +329,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
         SnackBar(content: Text(s.t('settings.noEmailApp', {'email': _supportEmail}))),
       );
     }
+  }
+
+  void _toast(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// Shares the history as text the user can save or send to themselves.
+  Future<void> _backupHistory() async {
+    final s = AppStrings.of(context);
+    final items = await HistoryService().getAll();
+    if (items.isEmpty) {
+      _toast(s.t('settings.backupEmpty'));
+      return;
+    }
+    await ShareService.text(HistoryBackup.encode(items));
+  }
+
+  /// Reads a backup from the clipboard and adds it to the history.
+  Future<void> _restoreHistory() async {
+    final s = AppStrings.of(context);
+    final clip = await Clipboard.getData(Clipboard.kTextPlain);
+    final List<HistoryItem> items;
+    try {
+      items = HistoryBackup.decode(clip?.text ?? '');
+    } on FormatException {
+      _toast(s.t('settings.restoreNoBackup'));
+      return;
+    }
+    if (!mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(s.t('settings.restoreConfirmTitle')),
+        content: Text(s.t('settings.restoreConfirmBody', {'count': items.length})),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(s.t('common.cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(s.t('settings.restoreAction')),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final result = await HistoryService().restore(items);
+    _toast(s.t('settings.restoreDone', {
+      'added': result.added,
+      'duplicates': result.duplicates,
+    }));
   }
 
   void _showTileHelp() {

@@ -12,6 +12,7 @@ import 'services/pro_service.dart';
 import 'services/purchase_service.dart';
 import 'services/rewarded_ad_service.dart';
 import 'services/settings_service.dart';
+import 'services/native_bridge.dart';
 import 'widgets/banner_ad_widget.dart';
 import 'widgets/scam_tips_sheet.dart';
 
@@ -119,8 +120,11 @@ class _RootShellState extends State<RootShell> {
   // camera is not left running in the background.
   final ValueNotifier<bool> _scanActive = ValueNotifier(true);
 
+  // Path of an image shared from another app; ScanScreen decodes it and clears it.
+  final ValueNotifier<String?> _sharedImage = ValueNotifier(null);
+
   late final List<Widget> _screens = [
-    ScanScreen(isActive: _scanActive),
+    ScanScreen(isActive: _scanActive, sharedImage: _sharedImage),
     GenerateScreen(regeneratePrefill: _regeneratePrefill),
     HistoryScreen(
       onRegenerate: (value) {
@@ -131,6 +135,14 @@ class _RootShellState extends State<RootShell> {
     ),
   ];
 
+  Future<void> _checkSharedImage() async {
+    final path = await NativeBridge.takeSharedImage();
+    if (path == null || !mounted) return;
+    setState(() => _currentIndex = 0);
+    _scanActive.value = true;
+    _sharedImage.value = path;
+  }
+
   void _onAdsReady() {
     if (AdService.adsReady.value) RewardedAdService.preload();
   }
@@ -139,11 +151,14 @@ class _RootShellState extends State<RootShell> {
   void initState() {
     super.initState();
     AdService.adsReady.addListener(_onAdsReady);
+    NativeBridge.init();
+    NativeBridge.onSharedImage = _checkSharedImage;
     // Consent form needs a visible Activity, so start after the first frame.
     // Skipped entirely for Pro users (no ads, so no consent needed).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!ProService.isPro.value) AdService.init();
       ScamTipsSheet.showOnce(context);
+      _checkSharedImage();
     });
   }
 
@@ -151,6 +166,8 @@ class _RootShellState extends State<RootShell> {
   void dispose() {
     AdService.adsReady.removeListener(_onAdsReady);
     _regeneratePrefill.dispose();
+    NativeBridge.onSharedImage = null;
+    _sharedImage.dispose();
     _scanActive.dispose();
     super.dispose();
   }

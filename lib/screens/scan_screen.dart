@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -11,6 +11,7 @@ import '../main.dart'
 import '../models/history_item.dart';
 import '../l10n/app_strings.dart';
 import '../services/export_service.dart';
+import '../services/native_bridge.dart';
 import '../services/review_prompt.dart';
 import '../services/share_service.dart';
 import '../services/history_service.dart';
@@ -31,7 +32,11 @@ class ScanScreen extends StatefulWidget {
   /// True while the Scan tab is the visible screen (driven by RootShell).
   final ValueListenable<bool> isActive;
 
-  const ScanScreen({super.key, required this.isActive});
+  /// Path of an image shared to the app from another app. Decoded once, then
+  /// cleared by this screen.
+  final ValueNotifier<String?>? sharedImage;
+
+  const ScanScreen({super.key, required this.isActive, this.sharedImage});
 
   @override
   State<ScanScreen> createState() => _ScanScreenState();
@@ -100,13 +105,16 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _tabActive = widget.isActive.value;
     widget.isActive.addListener(_onTabActiveChanged);
+    widget.sharedImage?.addListener(_onSharedImage);
     _refreshPermission();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onSharedImage());
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.isActive.removeListener(_onTabActiveChanged);
+    widget.sharedImage?.removeListener(_onSharedImage);
     _decideTimer?.cancel();
     _cancelIdleTimers();
     _scannerController.dispose();
@@ -374,10 +382,22 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   Future<void> _pickFromGallery() async {
     final XFile? file = await ImagePicker().pickImage(source: ImageSource.gallery);
     if (file == null || !mounted) return;
+    await _scanImageFile(file.path);
+  }
 
+  void _onSharedImage() {
+    final path = widget.sharedImage?.value;
+    if (path == null) return;
+    widget.sharedImage!.value = null;
+    _scanImageFile(path);
+  }
+
+  /// Decodes codes from an image file: one picked from the gallery, or one
+  /// shared to this app from another app.
+  Future<void> _scanImageFile(String path) async {
     BarcodeCapture? capture;
     try {
-      capture = await _scannerController.analyzeImage(file.path);
+      capture = await _scannerController.analyzeImage(path);
     } catch (_) {
       capture = null;
     }
@@ -648,18 +668,30 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     return isProductFormat && RegExp(r'^\d+$').hasMatch(value);
   }
 
+  /// Saves the network through Android's own confirmation. Where that isn't
+  /// possible (older phones, WEP networks) the password is copied and Wi-Fi
+  /// settings are opened instead.
+  Future<void> _connectWifi(WifiInfo w) async {
+    final ok = await NativeBridge.addWifi(
+      ssid: w.ssid,
+      password: w.password,
+      security: w.security,
+    );
+    if (ok || !mounted) return;
+    if (w.hasPassword) await Clipboard.setData(ClipboardData(text: w.password!));
+    _snack(w.hasPassword
+        ? 'Password copied. Choose "${w.ssid}" in Wi-Fi settings and paste it.'
+        : 'Choose "${w.ssid}" in Wi-Fi settings.');
+    await NativeBridge.openWifiSettings();
+  }
+
   _Action? _primaryAction(ScanContent c) {
     switch (c.kind) {
       case ScanKind.url:
         return _Action('Open link', Icons.open_in_new, () => openLinkSafely(context, c.uri!));
       case ScanKind.wifi:
         final w = c.wifi!;
-        if (w.hasPassword) {
-          return _Action('Copy password', Icons.key,
-              () => _copyText(w.password!, 'Wi-Fi password copied'));
-        }
-        return _Action('Copy network name', Icons.wifi,
-            () => _copyText(w.ssid, 'Network name copied'));
+        return _Action('Connect', Icons.wifi, () => _connectWifi(w));
       case ScanKind.phone:
         return _Action('Call', Icons.call_outlined, () => _launch(c.uri!));
       case ScanKind.email:

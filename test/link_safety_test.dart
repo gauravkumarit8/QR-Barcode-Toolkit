@@ -55,4 +55,65 @@ void main() {
       expect(LinkSafety.restOf(Uri.parse('https://a.example/')), '');
     });
   });
+  group('imitated brands', () {
+    test("a brand's own domain is fine", () {
+      for (final url in [
+        'https://www.paypal.com/signin',
+        'https://docs.google.com/document',
+        'https://www.google.co.in',
+        'https://paypal.co.uk',
+        'https://www.sbi.co.in',
+      ]) {
+        expect(check(url).level, LinkLevel.none, reason: url);
+      }
+    });
+
+    test('look-alike spellings are danger', () {
+      for (final url in [
+        'https://paypa1.com',
+        'https://g00gle.com',
+        'https://rnicrosoft.com',
+        'https://paypa1-login.com',
+      ]) {
+        final a = check(url);
+        expect(a.level, LinkLevel.danger, reason: url);
+        expect(a.reasons.first, contains('look-alike'), reason: url);
+      }
+    });
+
+    test("a brand name in someone else's address is danger", () {
+      for (final url in [
+        'https://paypal.com.evil.example/login',
+        'https://login.paypal.evil.example',
+        'https://paypal.evil.co.uk',
+      ]) {
+        final a = check(url);
+        expect(a.level, LinkLevel.danger, reason: url);
+        expect(a.reasons.first, contains('different website'), reason: url);
+      }
+    });
+
+    test('a brand on a cheap ending is danger', () {
+      expect(check('https://paypal.xyz').level, LinkLevel.danger);
+    });
+
+    test('a brand inside a longer name, or a misspelling, is a caution', () {
+      expect(check('https://paypal-login.com').level, LinkLevel.caution);
+      expect(check('https://goggle.com').level, LinkLevel.caution);
+    });
+
+    test('words that merely contain a brand are not flagged', () {
+      expect(check('https://amazonaws.com').level, LinkLevel.none);
+    });
+  });
+
+  group('other signals', () {
+    test('endings scammers favour are a caution', () {
+      expect(check('https://mybank.zip').level, LinkLevel.caution);
+    });
+
+    test('many hyphens are a caution', () {
+      expect(check('https://a-b-c-d-e.example').level, LinkLevel.caution);
+    });
+  });
 }

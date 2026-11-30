@@ -112,10 +112,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ScanContent.parse(i.value).kind.name,
           i.value,
           i.favorite ? 'yes' : 'no',
+          i.note,
         ],
     ];
     final csv = CsvBuilder.build(
-      const ['date_time', 'source', 'type', 'value', 'favorite'],
+      const ['date_time', 'source', 'type', 'value', 'favorite', 'note'],
       rows,
     );
     try {
@@ -144,12 +145,60 @@ class _HistoryScreenState extends State<HistoryScreen> {
             Navigator.pop(context);
             widget.onRegenerate(current.value);
           },
+          onEditNote: () async {
+            final text = await _askNote(context, current.note);
+            if (text == null) return;
+            setSheetState(() => current = current.copyWith(note: text));
+            _setNote(current.id, text);
+          },
           onToggleFavorite: () {
             final before = current;
             setSheetState(() => current = before.copyWith(favorite: !before.favorite));
             _toggleFavorite(before);
           },
         ),
+      ),
+    );
+  }
+
+  Future<void> _setNote(String id, String note) async {
+    setState(() {
+      final idx = _items?.indexWhere((i) => i.id == id) ?? -1;
+      if (idx != -1) _items![idx] = _items![idx].copyWith(note: note);
+    });
+    await _historyService.setNote(id, note);
+  }
+
+  /// Asks for a short note. Returns null if cancelled, '' to clear the note.
+  Future<String?> _askNote(BuildContext sheetContext, String current) {
+    final s = AppStrings.of(sheetContext);
+    final controller = TextEditingController(text: current);
+    return showDialog<String>(
+      context: sheetContext,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(s.t(current.isEmpty ? 'history.addNote' : 'history.editNote')),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 120,
+          minLines: 1,
+          maxLines: 2,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            hintText: s.t('history.noteHint'),
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(s.t('common.cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            child: Text(s.t('common.save')),
+          ),
+        ],
       ),
     );
   }
@@ -167,6 +216,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return result
         .where((i) =>
             i.value.toLowerCase().contains(q) ||
+            i.note.toLowerCase().contains(q) ||
             (i.type == 'scan' ? 'scanned' : 'generated').contains(q))
         .toList();
   }
@@ -294,7 +344,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             : Icons.qr_code_2),
                         title: Text(item.value,
                             maxLines: 1, overflow: TextOverflow.ellipsis),
-                        subtitle: Text(_formatTimestamp(item.timestamp, s)),
+                        subtitle: Text(
+                          item.note.isEmpty
+                              ? _formatTimestamp(item.timestamp, s)
+                              : '${_formatTimestamp(item.timestamp, s)} · ${item.note}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         trailing: IconButton(
                           icon: Icon(
                             item.favorite ? Icons.star : Icons.star_border,
@@ -354,12 +410,14 @@ class _DetailSheet extends StatelessWidget {
   final VoidCallback onDelete;
   final VoidCallback onRegenerate;
   final VoidCallback onToggleFavorite;
+  final VoidCallback onEditNote;
 
   const _DetailSheet({
     required this.item,
     required this.onDelete,
     required this.onRegenerate,
     required this.onToggleFavorite,
+    required this.onEditNote,
   });
 
   bool get _isUrl {
@@ -397,11 +455,20 @@ class _DetailSheet extends StatelessWidget {
               ),
             ],
           ),
+          if (item.note.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(item.note, style: Theme.of(context).textTheme.bodyMedium),
+          ],
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
+              TextButton.icon(
+                icon: const Icon(Icons.edit_note),
+                label: Text(s.t(item.note.isEmpty ? 'history.addNote' : 'history.editNote')),
+                onPressed: onEditNote,
+              ),
               TextButton.icon(
                 icon: const Icon(Icons.copy_outlined),
                 label: Text(s.t('common.copy')),
