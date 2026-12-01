@@ -230,8 +230,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.download_outlined),
-                  title: Text(s.t('settings.restore')),
-                  subtitle: Text(s.t('settings.restoreSubtitle')),
+                  title: Text(s.t('settings.restoreHistory')),
+                  subtitle: Text(s.t('settings.restoreHistorySubtitle')),
                   onTap: _restoreHistory,
                 ),
                 const Divider(),
