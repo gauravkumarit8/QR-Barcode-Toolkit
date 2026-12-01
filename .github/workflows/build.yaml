@@ -20,6 +20,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Keeps downloaded Gradle files between runs, so later builds ask Maven
+      # Central for far less (and hit its rate limit far less often).
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: gradle-${{ runner.os }}-
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -35,7 +45,21 @@ jobs:
       - name: Unit tests
         run: flutter test
 
-      - run: flutter build apk --debug
+      # Maven Central sometimes answers 429 (Too Many Requests) to shared CI
+      # machines. Retry only on download/network failures, after a pause.
+      # A real compile error fails straight away.
+      - name: Build debug APK
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build apk --debug 2>&1 | tee build.log; then exit 0; fi
+            if ! grep -qE "429|Too Many Requests|Could not GET|Could not resolve|Connection reset|timed out" build.log; then
+              exit 1
+            fi
+            echo "Network problem while downloading build dependencies (attempt $attempt of 3). Waiting before retrying..."
+            sleep $((attempt * 45))
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:
@@ -55,6 +79,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      # Keeps downloaded Gradle files between runs, so later builds ask Maven
+      # Central for far less (and hit its rate limit far less often).
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       - uses: subosito/flutter-action@v2
         with:
