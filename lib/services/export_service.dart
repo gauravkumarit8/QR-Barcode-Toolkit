@@ -22,6 +22,23 @@ class ExportService {
     );
   }
 
+  /// Shares binary content (for example a PDF) as a file with the given
+  /// extension and MIME type.
+  static Future<void> shareBytesFile(
+    List<int> bytes, {
+    required String baseName,
+    required String extension,
+    required String mimeType,
+  }) async {
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/$baseName-${_stamp()}.$extension');
+    await file.writeAsBytes(bytes, flush: true);
+    await ShareService.files(
+      [XFile(file.path, mimeType: mimeType)],
+      subject: 'QR & Barcode Toolkit export',
+    );
+  }
+
   /// Shares text content (for example an SVG) as a file with the given
   /// extension and MIME type.
   static Future<void> shareTextFile(

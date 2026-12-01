@@ -16,6 +16,8 @@ import '../services/share_service.dart';
 import '../services/history_service.dart';
 import '../services/pro_service.dart';
 import '../utils/code_payloads.dart';
+import '../utils/pdf_sheets.dart';
+import 'print_sheet_screen.dart';
 import '../utils/qr_style.dart';
 import '../utils/scan_content.dart';
 import '../utils/svg_export.dart';
@@ -406,6 +408,17 @@ class _GenerateScreenState extends State<GenerateScreen> {
                 _exportSvg();
               },
             ),
+            if (_selected == _GenType.wifi)
+              ListTile(
+                leading: const Icon(Icons.wifi),
+                title: const Text('Wi-Fi sign (PDF)'),
+                subtitle: const Text('A page to print and put on a wall or table'),
+                trailing: isPro ? null : proChip,
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _makeWifiSign();
+                },
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
               child: Text(
@@ -418,6 +431,60 @@ class _GenerateScreenState extends State<GenerateScreen> {
         ),
       ),
     );
+  }
+
+  /// A printable A4 page with a big Wi-Fi code, the network name and,
+  /// if the user wants, the password.
+  Future<void> _makeWifiSign() async {
+    if (_selected != _GenType.wifi || !_hasData) return;
+    final hasPassword =
+        _wifiEncryption != _WifiEncryption.none && _passwordController.text.isNotEmpty;
+    var showPassword = hasPassword;
+    if (hasPassword) {
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const Text('Wi-Fi sign'),
+            content: CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: showPassword,
+              onChanged: (v) => setDialogState(() => showPassword = v ?? false),
+              title: const Text('Print the password under the code'),
+              subtitle: const Text('Guests can then also type it in by hand'),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('Create PDF'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (go != true || !mounted) return;
+    }
+    if (!await unlockOrWatchAd(context, feature: AppStrings.of(context).t('feature.print'))) return;
+    if (!mounted) return;
+    try {
+      final bytes = await PdfSheets.wifiSign(
+        qrData: _qrData,
+        ssid: _ssidController.text,
+        password: showPassword ? _passwordController.text : null,
+      );
+      await ExportService.shareBytesFile(
+        bytes,
+        baseName: 'qr-toolkit-wifi-sign',
+        extension: 'pdf',
+        mimeType: 'application/pdf',
+      );
+    } catch (_) {
+      _snack('Could not create the PDF');
+    }
   }
 
   Future<void> _saveHighResPng() async {
@@ -625,6 +692,13 @@ class _GenerateScreenState extends State<GenerateScreen> {
                 onPressed: !_hasData ? null : _openPrintSheet,
                 icon: const Icon(Icons.print_outlined),
                 label: const Text('Print quality'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const PrintSheetScreen()),
+                ),
+                icon: const Icon(Icons.grid_view_outlined),
+                label: const Text('Sheet of codes (PDF)'),
               ),
             ],
           ),

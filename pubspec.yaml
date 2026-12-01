@@ -38,6 +38,9 @@ dependencies:
   share_plus: ^13.3.1
 
   # Opening scanned links safely
+  # Printable PDFs: Wi-Fi sign and sheets of QR codes
+  pdf: ^3.11.0
+
   url_launcher: ^6.3.0
 
   # One-time Pro purchase (Google Play Billing)
