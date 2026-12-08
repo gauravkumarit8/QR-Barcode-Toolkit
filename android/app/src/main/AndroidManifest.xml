@@ -12,12 +12,12 @@
         android:icon="@mipmap/ic_launcher">
 
         <!-- REQUIRED by google_mobile_ads or the app crashes on launch.
-             This is Google's official TEST App ID. Replace with your real
-             AdMob App ID before a production release (see ANDROID_SETUP.md
-             and PLAY_CONSOLE_SETUP.md). -->
+             The real AdMob App ID. An App ID is public (it ships inside the
+             app) and is safe to keep in the repo. Debug builds still show
+             Google's TEST ads, because AdService picks test ad UNITS in debug. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713"/>
+            android:value="ca-app-pub-8712457399917631~2658176558"/>
 
         <activity
             android:name=".MainActivity"

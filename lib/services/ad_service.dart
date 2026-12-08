@@ -8,21 +8,24 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 /// the UMP (User Messaging Platform) consent flow runs FIRST. Ads are only
 /// initialized and requested if UMP says [ConsentInformation.canRequestAds].
 class AdService {
-  /// KEEP TRUE until you have a real AdMob account and are making a release
-  /// build. Clicking your own real ads can get an AdMob account banned.
-  static const bool useTestAds = true;
+  /// Debug builds (flutter run, the CI debug APK) always show Google's TEST
+  /// ads, so you can never click your own real ads while developing: that can
+  /// get an AdMob account banned. Release builds use your real ad units.
+  ///
+  /// To try real ads on your own phone, add it as a test device in the AdMob
+  /// console (Settings > Test devices): real units then show test ads there.
+  static const bool useTestAds = kDebugMode;
 
   // Google's official Android test banner unit.
   static const _testBannerUnitId = 'ca-app-pub-3940256099942544/6300978111';
   // Google's official Android test rewarded and native units.
   static const _testRewardedUnitId = 'ca-app-pub-3940256099942544/5224354917';
   static const _testNativeUnitId = 'ca-app-pub-3940256099942544/2247696110';
-  // TODO: replace with your real banner ad unit ID from the AdMob console.
-  static const _prodBannerUnitId = 'REPLACE_WITH_YOUR_BANNER_AD_UNIT_ID';
-  // TODO: create a Rewarded ad unit and a Native ad unit in AdMob, then paste
-  // their IDs here before setting useTestAds to false.
-  static const _prodRewardedUnitId = 'REPLACE_WITH_YOUR_REWARDED_AD_UNIT_ID';
-  static const _prodNativeUnitId = 'REPLACE_WITH_YOUR_NATIVE_AD_UNIT_ID';
+  // Real banner ad unit (AdMob console).
+  static const _prodBannerUnitId = 'ca-app-pub-8712457399917631/9322115260';
+  // Real rewarded and native ad units (AdMob console).
+  static const _prodRewardedUnitId = 'ca-app-pub-8712457399917631/3966233847';
+  static const _prodNativeUnitId = 'ca-app-pub-8712457399917631/8938971881';
 
   static String get bannerUnitId =>
       useTestAds ? _testBannerUnitId : _prodBannerUnitId;
