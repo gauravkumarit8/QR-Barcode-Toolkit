@@ -69,7 +69,9 @@ Future<void> _launch(BuildContext context, Uri uri, String failureMessage) async
 Future<void> openLinkSafely(BuildContext context, Uri uri) async {
   final s = AppStrings.of(context);
   final assessment = LinkSafety.assess(uri);
-  final reasons = assessment.reasons;
+  final reasons = [
+    for (final issue in assessment.issues) s.t(issue.key, issue.args),
+  ];
   final rest = LinkSafety.restOf(uri);
 
   final proceed = await showDialog<bool>(
@@ -184,7 +186,7 @@ Future<void> confirmAndOpenPayment(
               style: Theme.of(dialogContext).textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
-            WarningBox(messages: [info.warning]),
+            WarningBox(messages: [s.t(info.warningKey)]),
           ],
         ),
       ),

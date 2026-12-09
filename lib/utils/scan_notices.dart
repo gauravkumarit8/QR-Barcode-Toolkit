@@ -1,5 +1,30 @@
+import '../l10n/translations.dart';
 import 'link_safety.dart';
 import 'scan_content.dart';
+
+/// One extra warning under a scan result. It holds a translation key and its
+/// values, not a finished sentence, so the screen can show it in the user's
+/// language. [issue] is a link problem quoted inside the warning (for a
+/// website in a contact card).
+class ScanNotice {
+  final String key;
+  final Map<String, Object?> args;
+  final LinkIssue? issue;
+
+  const ScanNotice(this.key, [this.args = const {}, this.issue]);
+
+  /// The finished text, using [t] to translate (for example the screen's
+  /// `s.t`).
+  String text(String Function(String key, Map<String, Object?> args) t) {
+    final values = <String, Object?>{...args};
+    final i = issue;
+    if (i != null) values['reason'] = t(i.key, i.args);
+    return t(key, values);
+  }
+
+  /// The English text (used by tests).
+  String get english => text((k, a) => Translations.lookup('en', k, a));
+}
 
 /// Extra warnings to show under a scan result, beyond what the result card
 /// already says. Pure Dart so it can be unit tested.
@@ -12,30 +37,32 @@ class ScanNotices {
     'solana', 'tron', 'ripple', 'stellar',
   ];
 
-  static List<String> forContent(ScanContent c) {
-    final out = <String>[];
+  static List<ScanNotice> forContent(ScanContent c) {
+    final out = <ScanNotice>[];
     final lower = c.raw.trim().toLowerCase();
 
     switch (c.kind) {
       case ScanKind.text:
         if (_cryptoSchemes.any((s) => lower.startsWith('$s:'))) {
-          out.add("This is a cryptocurrency payment request. Crypto payments can't be reversed, so only continue if you know exactly who you are paying.");
+          out.add(const ScanNotice('notice.crypto'));
         }
+        final transfer = _bankTransfer(c.raw);
+        if (transfer != null) out.add(transfer);
         if (lower.startsWith('otpauth:') || lower.startsWith('otpauth-migration:')) {
-          out.add('This code sets up two-factor login codes. Only scan it for an account you set up yourself, and never share it: anyone who has it can generate your login codes.');
+          out.add(const ScanNotice('notice.otpauth'));
         }
       case ScanKind.sms:
         if (_smsBody(c.uri).isNotEmpty) {
-          out.add('Opening this will prepare a text message you did not write. Read it carefully before sending: scammers use pre-written messages to sign people up to paid services.');
+          out.add(const ScanNotice('notice.sms'));
         }
       case ScanKind.wifi:
         final w = c.wifi;
         if (w != null) {
           final sec = w.security.toUpperCase();
           if (sec == 'NOPASS' || sec.isEmpty) {
-            out.add('This network has no password. Others nearby may be able to see what you send, so avoid logging in to important accounts.');
+            out.add(const ScanNotice('notice.wifiOpen'));
           } else if (sec == 'WEP') {
-            out.add('This network uses WEP, an outdated protection that is easy to break. Treat it like an open network.');
+            out.add(const ScanNotice('notice.wifiWep'));
           }
         }
       case ScanKind.contact:
@@ -44,13 +71,29 @@ class ScanNotices {
           if (uri == null) continue;
           final a = LinkSafety.assess(uri);
           if (a.level != LinkLevel.none) {
-            out.add('The website in this contact card (${uri.host}) has a red flag: ${a.reasons.first}');
+            out.add(ScanNotice('notice.contactSite', {'host': uri.host}, a.issues.first));
           }
         }
       default:
         break;
     }
     return out;
+  }
+
+  /// A European bank-transfer code (EPC QR / "SEPA" / GiroCode): says who is
+  /// being paid, so the user checks it before confirming in their bank app.
+  static ScanNotice? _bankTransfer(String raw) {
+    final lines = raw.trim().split(RegExp(r'\r?\n'));
+    if (lines.length < 7 || lines[0].trim() != 'BCD' || lines[3].trim() != 'SCT') return null;
+    final name = lines[5].trim();
+    final iban = lines[6].trim();
+    if (iban.isEmpty) return null;
+    final amount = lines.length > 7 ? lines[7].trim() : '';
+    final who = name.isEmpty ? iban : '$name ($iban)';
+    return ScanNotice(
+      amount.isEmpty ? 'notice.bankTransfer' : 'notice.bankTransferAmount',
+      {'who': who, 'amount': amount},
+    );
   }
 
   static String _smsBody(Uri? uri) {

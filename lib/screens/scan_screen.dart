@@ -189,19 +189,18 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     final go = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Camera access needed'),
-        content: const Text(
-          'This lets you scan QR codes and barcodes with your camera. '
-          'Nothing is uploaded — scanning happens entirely on your device.',
+        title: Text(_t('scan.cameraTitle')),
+        content: Text(
+          _t('scan.cameraBody'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Not now'),
+            child: Text(_t('common.notNow')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Continue'),
+            child: Text(_t('common.continue')),
           ),
         ],
       ),
@@ -231,8 +230,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       }
       _shownIdleHint = true;
       _snack(
-        'Having trouble? Try the flashlight, move a little closer, '
-        'or scan from a photo with the gallery button.',
+        _t('scan.troubleHint'),
         seconds: 6,
       );
     });
@@ -323,7 +321,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: Text(
-                'Several codes found — tap the one you want',
+                _t('scan.multiCodes'),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
@@ -409,7 +407,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       if (v != null && v.isNotEmpty) unique[v] = b;
     }
     if (unique.isEmpty) {
-      _snack('No QR code or barcode found in that image');
+      _snack(_t('scan.noCodeInImage'));
       return;
     }
     if (_batchMode) {
@@ -431,22 +429,20 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       final leave = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Leave batch mode?'),
+          title: Text(_t('scan.leaveBatchTitle')),
           content: Text(
             autoSaveScansNotifier.value
-                ? 'This clears the list of ${_batch.length} codes. They stay in your History.'
-                : 'This clears the list of ${_batch.length} scanned codes. '
-                    'Auto-save is off, so they will not be kept anywhere. '
-                    'Export them first if you need them.',
+                ? _t('scan.leaveBatchKept', {'count': _batch.length})
+                : _t('scan.leaveBatchLost', {'count': _batch.length}),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Keep scanning'),
+              child: Text(_t('scan.keepScanning')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Clear and leave'),
+              child: Text(_t('scan.clearAndLeave')),
             ),
           ],
         ),
@@ -497,13 +493,13 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                       children: [
                         Expanded(
                           child: Text(
-                            '${_batch.length} codes scanned',
+                            _t('scan.batchCount', {'count': _batch.length}),
                             style: Theme.of(sheetContext).textTheme.titleMedium,
                           ),
                         ),
                         IconButton(
                           icon: const Icon(Icons.close),
-                          tooltip: 'Close',
+                          tooltip: _t('common.close'),
                           onPressed: () => Navigator.pop(sheetContext),
                         ),
                       ],
@@ -527,7 +523,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                           ),
                           trailing: IconButton(
                             icon: const Icon(Icons.delete_outline),
-                            tooltip: 'Remove from list',
+                            tooltip: _t('scan.removeFromList'),
                             onPressed: () {
                               setState(() {
                                 _batchSeen.remove(e.value);
@@ -553,17 +549,17 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                         FilledButton.icon(
                           onPressed: () => _exportBatchCsv(sheetContext),
                           icon: const Icon(Icons.table_chart_outlined),
-                          label: const Text('Export CSV'),
+                          label: Text(_t('history.exportCsv')),
                         ),
                         OutlinedButton.icon(
                           onPressed: _copyBatch,
                           icon: const Icon(Icons.copy_outlined),
-                          label: const Text('Copy all'),
+                          label: Text(_t('scan.copyAll')),
                         ),
                         OutlinedButton.icon(
                           onPressed: () => ShareService.text(_batchAsText()),
                           icon: const Icon(Icons.share_outlined),
-                          label: const Text('Share list'),
+                          label: Text(_t('scan.shareList')),
                         ),
                       ],
                     ),
@@ -581,7 +577,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
 
   Future<void> _copyBatch() async {
     await Clipboard.setData(ClipboardData(text: _batchAsText()));
-    _snack('Copied ${_batch.length} codes');
+    _snack(_t('scan.copiedCodes', {'count': _batch.length}));
   }
 
   Future<void> _exportBatchCsv(BuildContext sheetContext) async {
@@ -601,11 +597,15 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       await ExportService.shareCsv(csv, baseName: 'qr-toolkit-batch');
       ReviewPrompt.recordPositiveAction();
     } catch (_) {
-      _snack('Could not create the CSV file');
+      _snack(_t('history.csvFailed'));
     }
   }
 
   // ------------------------------------------------------------------ actions
+
+  /// Shorthand for translated text in this screen.
+  String _t(String key, [Map<String, Object?> args = const {}]) =>
+      AppStrings.of(context).t(key, args);
 
   void _snack(String message, {int seconds = 3}) {
     if (!mounted) return;
@@ -624,9 +624,9 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   Future<void> _launch(Uri uri) async {
     try {
       final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!ok) _snack('No app found to handle this');
+      if (!ok) _snack(_t('scan.noApp'));
     } catch (_) {
-      _snack('No app found to handle this');
+      _snack(_t('scan.noApp'));
     }
   }
 
@@ -680,41 +680,41 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     if (ok || !mounted) return;
     if (w.hasPassword) await Clipboard.setData(ClipboardData(text: w.password!));
     _snack(w.hasPassword
-        ? 'Password copied. Choose "${w.ssid}" in Wi-Fi settings and paste it.'
-        : 'Choose "${w.ssid}" in Wi-Fi settings.');
+        ? _t('scan.wifiPasswordCopied', {'ssid': w.ssid})
+        : _t('scan.wifiChoose', {'ssid': w.ssid}));
     await NativeBridge.openWifiSettings();
   }
 
   _Action? _primaryAction(ScanContent c) {
     switch (c.kind) {
       case ScanKind.url:
-        return _Action('Open link', Icons.open_in_new, () => openLinkSafely(context, c.uri!));
+        return _Action(_t('scan.openLink'), Icons.open_in_new, () => openLinkSafely(context, c.uri!));
       case ScanKind.wifi:
         final w = c.wifi!;
-        return _Action('Connect', Icons.wifi, () => _connectWifi(w));
+        return _Action(_t('scan.connect'), Icons.wifi, () => _connectWifi(w));
       case ScanKind.phone:
-        return _Action('Call', Icons.call_outlined, () => _launch(c.uri!));
+        return _Action(_t('scan.call'), Icons.call_outlined, () => _launch(c.uri!));
       case ScanKind.email:
-        return _Action('Send email', Icons.email_outlined, () => _launch(c.uri!));
+        return _Action(_t('scan.sendEmail'), Icons.email_outlined, () => _launch(c.uri!));
       case ScanKind.sms:
-        return _Action('Send message', Icons.sms_outlined, () => _launch(c.uri!));
+        return _Action(_t('scan.sendMessage'), Icons.sms_outlined, () => _launch(c.uri!));
       case ScanKind.geo:
-        return _Action('Open in Maps', Icons.map_outlined, () => _launch(c.uri!));
+        return _Action(_t('scan.openInMaps'), Icons.map_outlined, () => _launch(c.uri!));
       case ScanKind.product:
-        return _Action('Compare prices', Icons.price_check, _comparePrices);
+        return _Action(_t('scan.comparePrices'), Icons.price_check, _comparePrices);
       case ScanKind.payment:
         final payUri = c.uri;
         if (payUri == null) return null; // e.g. a merchant QR with no app link
-        return _Action('Open payment app', Icons.payments_outlined,
+        return _Action(_t('scan.openPaymentApp'), Icons.payments_outlined,
             () => confirmAndOpenPayment(context, payUri, c.payment!));
       case ScanKind.contact:
-        return _Action('Save contact', Icons.person_add_alt_1_outlined,
+        return _Action(_t('scan.saveContact'), Icons.person_add_alt_1_outlined,
             () => _saveContact(c.contact!));
       case ScanKind.event:
         return _Action(
-            'Add to calendar', Icons.event_outlined, () => _addToCalendar(c.event!));
+            _t('scan.addToCalendar'), Icons.event_outlined, () => _addToCalendar(c.event!));
       case ScanKind.text:
-        return _Action('Search online', Icons.search, _searchOnline);
+        return _Action(_t('scan.searchOnline'), Icons.search, _searchOnline);
     }
   }
 
@@ -729,7 +729,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         mimeType: 'text/vcard',
       );
     } catch (_) {
-      _snack('Could not create the contact file');
+      _snack(_t('scan.contactFileFailed'));
     }
   }
 
@@ -744,28 +744,28 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         mimeType: 'text/calendar',
       );
     } catch (_) {
-      _snack('Could not create the calendar file');
+      _snack(_t('scan.calendarFileFailed'));
     }
   }
 
   String _kindTitle(ScanKind kind) => switch (kind) {
-        ScanKind.url => 'Link',
-        ScanKind.wifi => 'Wi-Fi network',
-        ScanKind.phone => 'Phone number',
-        ScanKind.email => 'Email',
-        ScanKind.sms => 'Text message',
-        ScanKind.geo => 'Location',
-        ScanKind.product => 'Product barcode',
-        ScanKind.payment => 'Payment code',
-        ScanKind.contact => 'Contact',
-        ScanKind.event => 'Calendar event',
-        ScanKind.text => 'Text',
+        ScanKind.url => _t('scan.kindLink'),
+        ScanKind.wifi => _t('scan.kindWifi'),
+        ScanKind.phone => _t('scan.kindPhone'),
+        ScanKind.email => _t('scan.kindEmail'),
+        ScanKind.sms => _t('scan.kindSms'),
+        ScanKind.geo => _t('scan.kindLocation'),
+        ScanKind.product => _t('scan.kindProduct'),
+        ScanKind.payment => _t('scan.kindPayment'),
+        ScanKind.contact => _t('scan.kindContact'),
+        ScanKind.event => _t('scan.kindCalendar'),
+        ScanKind.text => _t('scan.kindText'),
       };
 
   String _formatName(BarcodeFormat f) {
     switch (f) {
       case BarcodeFormat.qrCode:
-        return 'QR code';
+        return _t('scan.formatQr');
       case BarcodeFormat.ean13:
         return 'EAN-13';
       case BarcodeFormat.ean8:
@@ -791,7 +791,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       case BarcodeFormat.aztec:
         return 'Aztec';
       default:
-        return 'Barcode';
+        return _t('scan.formatBarcode');
     }
   }
 
@@ -821,7 +821,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                     '${_formatName(_lastScanFormat ?? BarcodeFormat.unknown)} · ${_kindTitle(content.kind)}',
                 primary: _primaryAction(content),
                 savedToHistory: _savedToHistory,
-                onCopy: () => _copyText(content.raw, 'Copied to clipboard'),
+                onCopy: () => _copyText(content.raw, _t('scan.copied')),
                 onShare: () => ShareService.text(content.raw),
                 onSave: _saveToHistory,
                 onDismiss: _dismissResult,
@@ -850,21 +850,20 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
             const SizedBox(height: 16),
             Text(
               _permissionPermanentlyDenied
-                  ? 'Camera access is turned off. Turn it on in Settings to scan.'
-                  : 'Camera access is needed to scan QR codes and barcodes. '
-                      'Nothing is uploaded — scanning happens on your device.',
+                  ? _t('scan.cameraOff')
+                  : _t('scan.cameraNeeded'),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _onAllowCameraPressed,
-              child: Text(_permissionPermanentlyDenied ? 'Open Settings' : 'Allow camera'),
+              child: Text(_permissionPermanentlyDenied ? _t('scan.openSettings') : _t('scan.allowCamera')),
             ),
             const SizedBox(height: 8),
             TextButton.icon(
               onPressed: _pickFromGallery,
               icon: const Icon(Icons.photo_library_outlined),
-              label: const Text('Scan from a photo instead'),
+              label: Text(_t('scan.fromPhotoInstead')),
             ),
           ],
         ),
@@ -926,7 +925,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
               children: [
                 _CamButton(
                   icon: _torchOn ? Icons.flash_on : Icons.flash_off,
-                  tooltip: 'Flashlight',
+                  tooltip: _t('scan.flashlight'),
                   active: _torchOn,
                   onPressed: () {
                     unawaited(_scannerController.toggleTorch().catchError((_) {}));
@@ -935,18 +934,18 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                 ),
                 _CamButton(
                   icon: Icons.cameraswitch_outlined,
-                  tooltip: 'Switch camera',
+                  tooltip: _t('scan.switchCamera'),
                   onPressed: () =>
                       unawaited(_scannerController.switchCamera().catchError((_) {})),
                 ),
                 _CamButton(
                   icon: Icons.photo_library_outlined,
-                  tooltip: 'Scan from gallery',
+                  tooltip: _t('scan.fromGallery'),
                   onPressed: _pickFromGallery,
                 ),
                 _CamButton(
                   icon: Icons.layers_outlined,
-                  tooltip: _batchMode ? 'Leave batch mode' : 'Batch scan',
+                  tooltip: _batchMode ? _t('scan.leaveBatch') : _t('scan.batchScan'),
                   active: _batchMode,
                   onPressed: _toggleBatch,
                 ),
@@ -961,8 +960,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
               child: IgnorePointer(
                 child: Text(
                   _batchMode
-                      ? 'Batch mode: scan codes one after another'
-                      : 'Point at a QR code or barcode',
+                      ? _t('scan.batchHint')
+                      : _t('scan.pointAt'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white, fontSize: 15),
                 ),
@@ -1071,13 +1070,13 @@ class _BatchBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    count == 0 ? 'Batch mode' : 'Batch · $count scanned',
+                    count == 0 ? AppStrings.of(context).t('scan.batchMode') : AppStrings.of(context).t('scan.batchBar', {'count': count}),
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                         ),
                   ),
                   Text(
-                    last == null ? 'Scan codes one after another' : 'Last: $last',
+                    last == null ? AppStrings.of(context).t('scan.scanOneAfter') : AppStrings.of(context).t('scan.last', {'value': last}),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1085,10 +1084,10 @@ class _BatchBar extends StatelessWidget {
               ),
             ),
             if (count > 0)
-              FilledButton(onPressed: onReview, child: const Text('Review')),
+              FilledButton(onPressed: onReview, child: Text(AppStrings.of(context).t('scan.review'))),
             IconButton(
               icon: const Icon(Icons.close),
-              tooltip: 'Leave batch mode',
+              tooltip: AppStrings.of(context).t('scan.leaveBatch'),
               onPressed: onExit,
             ),
           ],
@@ -1136,9 +1135,9 @@ class _ResultPanel extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(wifi.security == 'nopass'
-              ? 'Open network (no password)'
-              : 'Security: ${wifi.security}'),
-          if (wifi.hasPassword) SelectableText('Password: ${wifi.password}'),
+              ? AppStrings.of(context).t('scan.openNetwork')
+              : AppStrings.of(context).t('scan.security', {'value': wifi.security})),
+          if (wifi.hasPassword) SelectableText(AppStrings.of(context).t('scan.password', {'value': wifi.password})),
         ],
       );
     }
@@ -1148,22 +1147,22 @@ class _ResultPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            pay.payeeName ?? 'Name not given in the code',
+            pay.payeeName ?? AppStrings.of(context).t('scan.nameNotGiven'),
             style: Theme.of(context)
                 .textTheme
                 .titleMedium
                 ?.copyWith(fontWeight: FontWeight.bold),
           ),
-          if (pay.payeeId != null) SelectableText('UPI ID: ${pay.payeeId}'),
+          if (pay.payeeId != null) SelectableText(AppStrings.of(context).t('scan.upiId', {'value': pay.payeeId})),
           if (pay.place != null) Text(pay.place!),
           Text(pay.amountLabel != null
-              ? 'Amount: ${pay.amountLabel}'
-              : 'Amount: you choose it in your payment app'),
-          if (pay.note != null) Text('Note: ${pay.note}'),
+              ? AppStrings.of(context).t('scan.amount', {'value': pay.amountLabel})
+              : AppStrings.of(context).t('scan.amountChoose')),
+          if (pay.note != null) Text(AppStrings.of(context).t('scan.note', {'value': pay.note})),
           const SizedBox(height: 4),
-          const Text('Check that this name and ID are who you mean to pay.'),
+          Text(AppStrings.of(context).t('scan.checkPayee')),
           const SizedBox(height: 10),
-          WarningBox(messages: [pay.warning]),
+          WarningBox(messages: [AppStrings.of(context).t(pay.warningKey)]),
         ],
       );
     }
@@ -1181,8 +1180,8 @@ class _ResultPanel extends StatelessWidget {
           ),
           if (contact.title != null || contact.organization != null)
             Text([contact.title, contact.organization].whereType<String>().join(', ')),
-          for (final p in contact.phones.take(3)) SelectableText('Phone: $p'),
-          for (final e in contact.emails.take(3)) SelectableText('Email: $e'),
+          for (final p in contact.phones.take(3)) SelectableText(AppStrings.of(context).t('scan.phoneLine', {'value': p})),
+          for (final e in contact.emails.take(3)) SelectableText(AppStrings.of(context).t('scan.emailLine', {'value': e})),
           // Links from a card are shown as text only, never opened from here.
           for (final u in contact.urls.take(2)) SelectableText(u),
           if (contact.address != null) Text(contact.address!),
@@ -1195,7 +1194,7 @@ class _ResultPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            event.title ?? 'Event',
+            event.title ?? AppStrings.of(context).t('scan.event'),
             style: Theme.of(context)
                 .textTheme
                 .titleMedium
@@ -1213,7 +1212,10 @@ class _ResultPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final notices = ScanNotices.forContent(content);
+    final notices = [
+      for (final n in ScanNotices.forContent(content))
+        n.text((k, a) => AppStrings.of(context).t(k, a)),
+    ];
     return Card(
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       child: Padding(
@@ -1234,7 +1236,7 @@ class _ResultPanel extends StatelessWidget {
                 ),
                 IconButton(
                   icon: const Icon(Icons.close),
-                  tooltip: 'Scan again',
+                  tooltip: AppStrings.of(context).t('scan.scanAgain'),
                   onPressed: onDismiss,
                 ),
               ],
@@ -1266,18 +1268,18 @@ class _ResultPanel extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: onCopy,
                   icon: const Icon(Icons.copy_outlined),
-                  label: const Text('Copy'),
+                  label: Text(AppStrings.of(context).t('common.copy')),
                 ),
                 OutlinedButton.icon(
                   onPressed: onShare,
                   icon: const Icon(Icons.share_outlined),
-                  label: const Text('Share'),
+                  label: Text(AppStrings.of(context).t('common.share')),
                 ),
                 if (!savedToHistory)
                   TextButton.icon(
                     onPressed: onSave,
                     icon: const Icon(Icons.bookmark_add_outlined),
-                    label: const Text('Save'),
+                    label: Text(AppStrings.of(context).t('common.save')),
                   ),
               ],
             ),
@@ -1285,7 +1287,7 @@ class _ResultPanel extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'Saved to history',
+                  AppStrings.of(context).t('scan.savedToHistory'),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),

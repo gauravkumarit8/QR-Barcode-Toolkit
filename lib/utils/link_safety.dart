@@ -1,13 +1,31 @@
+import '../l10n/translations.dart';
+
 /// How worried to be about a link, based on the on-device checks below.
 enum LinkLevel { none, caution, danger }
 
-/// The result of checking one link: an overall level plus every reason,
+/// One thing worth a second look about a link. [key] is a translation key
+/// (see lib/l10n) and [args] fill its placeholders, so the text can be shown
+/// in the user's language.
+class LinkIssue {
+  final String key;
+  final Map<String, Object?> args;
+
+  const LinkIssue(this.key, [this.args = const {}]);
+
+  /// The English text (used by tests and logs).
+  String get english => Translations.lookup('en', key, args);
+}
+
+/// The result of checking one link: an overall level plus every issue,
 /// most serious first.
 class LinkAssessment {
   final LinkLevel level;
-  final List<String> reasons;
+  final List<LinkIssue> issues;
 
-  const LinkAssessment(this.level, this.reasons);
+  const LinkAssessment(this.level, this.issues);
+
+  /// The issues as English sentences.
+  List<String> get reasons => [for (final i in issues) i.english];
 }
 
 /// Lightweight, on-device heuristics for flagging a scanned link as worth a
@@ -59,20 +77,20 @@ class LinkSafety {
   /// address) as [LinkLevel.caution].
   static LinkAssessment assess(Uri uri) {
     final host = uri.host.toLowerCase();
-    final danger = <String>[];
-    final caution = <String>[];
+    final danger = <LinkIssue>[];
+    final caution = <LinkIssue>[];
     final rawIp = _isRawIpHost(host);
 
     if (rawIp) {
-      danger.add('This link points directly to an IP address rather than a normal website name.');
+      danger.add(const LinkIssue('link.ip'));
     }
     if (host.startsWith('xn--') || host.contains('.xn--') || host.runes.any((r) => r > 127)) {
-      danger.add('This web address uses characters that can be made to look like a different, trusted site.');
+      danger.add(const LinkIssue('link.lookalikeChars'));
     }
     if (uri.userInfo.isNotEmpty) {
       // e.g. http://real-bank.com@evil.example — browsers ignore the part
       // before @ as auth info, but many users read it as the domain.
-      danger.add('This link is disguised to look like it goes to a different site than it actually does.');
+      danger.add(const LinkIssue('link.disguised'));
     }
     if (!rawIp && host.isNotEmpty) {
       _brandChecks(host, danger, caution);
@@ -80,21 +98,21 @@ class LinkSafety {
       if (parts != null) {
         final tld = parts.suffix.split('.').last;
         if (_scamTlds.contains(tld)) {
-          caution.add("This address ends in '.$tld', an ending that scammers use a lot.");
+          caution.add(LinkIssue('link.scamTld', {'tld': tld}));
         }
         if ('-'.allMatches(parts.sld).length >= 3) {
-          caution.add('This address has an unusually large number of hyphens, a common sign of a throwaway scam site.');
+          caution.add(const LinkIssue('link.hyphens'));
         }
       }
     }
     if (_shortenerHosts.contains(host)) {
-      caution.add('This is a shortened link — the real destination is hidden until you open it.');
+      caution.add(const LinkIssue('link.shortener'));
     }
     if (host.split('.').length >= 5) {
-      caution.add('This address has many parts before the site name. Scammers use long addresses to imitate real sites, so check the very end of the address.');
+      caution.add(const LinkIssue('link.manyParts'));
     }
     if (uri.scheme == 'http') {
-      caution.add('This link is not encrypted (http), so anything you type on the page could be seen or changed on the way.');
+      caution.add(const LinkIssue('link.http'));
     }
 
     final level = danger.isNotEmpty
@@ -149,7 +167,7 @@ class LinkSafety {
     );
   }
 
-  static void _brandChecks(String host, List<String> danger, List<String> caution) {
+  static void _brandChecks(String host, List<LinkIssue> danger, List<LinkIssue> caution) {
     final p = _split(host);
     if (p == null) return;
     final sldTokens = p.sld.split('-').where((t) => t.isNotEmpty).toList();
@@ -162,27 +180,27 @@ class LinkSafety {
       if (p.sld == brand) {
         // The brand's own name. Fine, unless it sits on a cheap ending.
         if (_cheapTlds.contains(tld)) {
-          danger.add("This address uses the name '$brand' with an unusual ending (.$tld). The real $brand site is unlikely to use it.");
+          danger.add(LinkIssue('link.brandCheapTld', {'brand': brand, 'tld': tld}));
           return;
         }
         continue;
       }
       if (subTokens.contains(brand)) {
-        danger.add("This address contains '$brand' but belongs to a different website. Check the very end of the address.");
+        danger.add(LinkIssue('link.brandSubdomain', {'brand': brand}));
         return;
       }
       if (sldTokens.any((t) => t != brand && _lookalikes(t).contains(brand))) {
-        danger.add("This web address imitates '$brand' by swapping in look-alike characters.");
+        danger.add(LinkIssue('link.brandLookalike', {'brand': brand}));
         return;
       }
       if (sldTokens.contains(brand)) {
-        caution.add("This address uses '$brand' inside a longer name. It may not be the real $brand site.");
+        caution.add(LinkIssue('link.brandInside', {'brand': brand}));
         return;
       }
       if (brand.length >= 6 &&
           sldTokens.any((t) =>
               t != brand && (t.length - brand.length).abs() <= 1 && _oneEditAway(t, brand))) {
-        caution.add("This address looks like a misspelling of '$brand'.");
+        caution.add(LinkIssue('link.brandTypo', {'brand': brand}));
         return;
       }
     }

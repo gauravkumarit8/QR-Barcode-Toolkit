@@ -59,6 +59,10 @@ class PaymentInfo {
     return c == 'INR' ? '\u20B9$a' : '$a $c';
   }
 
+  /// Translation key for the warning (see [warning] for the English text).
+  String get warningKey =>
+      isCollectRequest ? 'scan.payWarningCollect' : 'scan.payWarningRequest';
+
   String get warning {
     const base = 'Entering your PIN in a payment app SENDS money from your '
         'account. You never need to scan a code to receive money.';

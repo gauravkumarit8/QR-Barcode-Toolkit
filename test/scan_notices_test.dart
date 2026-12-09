@@ -2,7 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_barcode_toolkit/utils/scan_content.dart';
 import 'package:qr_barcode_toolkit/utils/scan_notices.dart';
 
-List<String> notices(String raw) => ScanNotices.forContent(ScanContent.parse(raw));
+List<String> notices(String raw) =>
+    [for (final n in ScanNotices.forContent(ScanContent.parse(raw))) n.english];
 
 void main() {
   group('crypto and authenticator codes', () {
