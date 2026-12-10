@@ -17,6 +17,8 @@ import '../services/history_service.dart';
 import '../services/pro_service.dart';
 import '../utils/code_payloads.dart';
 import '../utils/pdf_sheets.dart';
+import '../utils/pix_payload.dart';
+import '../utils/sepa_payload.dart';
 import 'print_sheet_screen.dart';
 import '../utils/qr_style.dart';
 import '../utils/scan_content.dart';
@@ -24,7 +26,7 @@ import '../utils/svg_export.dart';
 import '../utils/upi_link.dart';
 import '../widgets/pro_gate.dart';
 
-enum _GenType { text, url, wifi, phone, upi, email, sms, whatsapp, location, contact, barcode }
+enum _GenType { text, url, wifi, phone, upi, pix, sepa, email, sms, whatsapp, location, contact, barcode }
 
 enum _WifiEncryption { wpa, wep, none }
 
@@ -55,6 +57,16 @@ class _GenerateScreenState extends State<GenerateScreen> {
   final _upiNameController = TextEditingController();
   final _upiAmountController = TextEditingController();
   final _upiNoteController = TextEditingController();
+  final _pixKeyController = TextEditingController();
+  final _pixNameController = TextEditingController();
+  final _pixCityController = TextEditingController();
+  final _pixAmountController = TextEditingController();
+  final _pixMessageController = TextEditingController();
+  final _sepaNameController = TextEditingController();
+  final _sepaIbanController = TextEditingController();
+  final _sepaBicController = TextEditingController();
+  final _sepaAmountController = TextEditingController();
+  final _sepaReferenceController = TextEditingController();
   final _emailController = TextEditingController();
   final _emailSubjectController = TextEditingController();
   final _emailBodyController = TextEditingController();
@@ -100,6 +112,16 @@ class _GenerateScreenState extends State<GenerateScreen> {
     _upiNameController.dispose();
     _upiAmountController.dispose();
     _upiNoteController.dispose();
+    _pixKeyController.dispose();
+    _pixNameController.dispose();
+    _pixCityController.dispose();
+    _pixAmountController.dispose();
+    _pixMessageController.dispose();
+    _sepaNameController.dispose();
+    _sepaIbanController.dispose();
+    _sepaBicController.dispose();
+    _sepaAmountController.dispose();
+    _sepaReferenceController.dispose();
     _emailController.dispose();
     _emailSubjectController.dispose();
     _emailBodyController.dispose();
@@ -168,6 +190,24 @@ class _GenerateScreenState extends State<GenerateScreen> {
               name: _upiNameController.text,
               amount: _upiAmountController.text,
               note: _upiNoteController.text,
+            ) ??
+            '';
+      case _GenType.pix:
+        return PixPayload.build(
+              key: _pixKeyController.text,
+              name: _pixNameController.text,
+              city: _pixCityController.text,
+              amount: _pixAmountController.text,
+              message: _pixMessageController.text,
+            ) ??
+            '';
+      case _GenType.sepa:
+        return SepaPayload.build(
+              name: _sepaNameController.text,
+              iban: _sepaIbanController.text,
+              bic: _sepaBicController.text,
+              amount: _sepaAmountController.text,
+              reference: _sepaReferenceController.text,
             ) ??
             '';
       case _GenType.email:
@@ -912,6 +952,148 @@ class _GenerateScreenState extends State<GenerateScreen> {
             ),
           ],
         );
+      case _GenType.pix:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _pixKeyController,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                labelText: 'Pix key',
+                helperText: 'CPF, CNPJ, phone (+55...), email or random key',
+                errorText: PixPayload.keyError(_pixKeyController.text),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _pixNameController,
+              maxLength: PixPayload.nameMax,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                labelText: 'Receiver name',
+                helperText: 'Shown to the payer. Accents are removed.',
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 4),
+            TextField(
+              controller: _pixCityController,
+              maxLength: PixPayload.cityMax,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                labelText: 'City',
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 4),
+            TextField(
+              controller: _pixAmountController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                labelText: 'Amount in R\$ (optional)',
+                helperText: 'Leave empty to let the payer enter it',
+                errorText: PixPayload.amountError(_pixAmountController.text),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _pixMessageController,
+              maxLength: 40,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                labelText: 'Message (optional)',
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            Text(
+              'Anyone who scans this code pays this Pix key, so check it carefully. Test the code with your own bank app before you print it.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
+            ),
+          ],
+        );
+      case _GenType.sepa:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _sepaNameController,
+              maxLength: SepaPayload.nameMax,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                labelText: 'Receiver name',
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 4),
+            TextField(
+              controller: _sepaIbanController,
+              autocorrect: false,
+              enableSuggestions: false,
+              textCapitalization: TextCapitalization.characters,
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                labelText: 'IBAN',
+                errorText: SepaPayload.ibanError(_sepaIbanController.text),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _sepaBicController,
+              autocorrect: false,
+              enableSuggestions: false,
+              textCapitalization: TextCapitalization.characters,
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                labelText: 'BIC (optional)',
+                helperText: 'Usually not needed inside the euro area',
+                errorText: SepaPayload.bicError(_sepaBicController.text),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _sepaAmountController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                labelText: 'Amount in \u20AC (optional)',
+                helperText: 'Leave empty to let the payer enter it',
+                errorText: SepaPayload.amountError(_sepaAmountController.text),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _sepaReferenceController,
+              maxLength: SepaPayload.textMax,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                labelText: 'Payment reference (optional)',
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            Text(
+              'Anyone who scans this code can send money to this account, so check the IBAN carefully. Test the code with your own banking app before you print it.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
+            ),
+          ],
+        );
       case _GenType.email:
         return Column(
           children: [
@@ -1121,6 +1303,10 @@ class _GenerateScreenState extends State<GenerateScreen> {
         return 'Phone';
       case _GenType.upi:
         return 'UPI';
+      case _GenType.pix:
+        return 'Pix';
+      case _GenType.sepa:
+        return 'SEPA';
       case _GenType.email:
         return 'Email';
       case _GenType.sms:

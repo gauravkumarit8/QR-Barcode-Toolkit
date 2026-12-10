@@ -123,9 +123,10 @@ class PdfSheets {
   }) async {
     final doc = pw.Document();
     final showSsid = ssid.isNotEmpty && _latin(ssid);
-    final showPassword = password != null && password.isNotEmpty && _latin(password);
-    final label = pw.TextStyle(fontSize: 13, color: PdfColors.grey700);
-    final value = pw.TextStyle(fontSize: 26, fontWeight: pw.FontWeight.bold);
+    final printablePassword =
+        (password != null && password.isNotEmpty && _latin(password)) ? password : null;
+    const label = pw.TextStyle(fontSize: 13, color: PdfColors.grey700);
+    const value = pw.TextStyle(fontSize: 26, fontWeight: pw.FontWeight.bold);
 
     doc.addPage(
       pw.Page(
@@ -137,7 +138,7 @@ class PdfSheets {
             children: [
               pw.Text(
                 'Scan to join our Wi-Fi',
-                style: pw.TextStyle(fontSize: 34, fontWeight: pw.FontWeight.bold),
+                style: const pw.TextStyle(fontSize: 34, fontWeight: pw.FontWeight.bold),
               ),
               pw.SizedBox(height: 28),
               pw.Container(
@@ -156,15 +157,15 @@ class PdfSheets {
                 pw.Text(ssid, style: value),
                 pw.SizedBox(height: 14),
               ],
-              if (showPassword) ...[
+              if (printablePassword != null) ...[
                 pw.Text('Password', style: label),
-                pw.Text(password!, style: value),
+                pw.Text(printablePassword, style: value),
                 pw.SizedBox(height: 14),
               ],
               pw.SizedBox(height: 10),
               pw.Text(
                 "Open your phone's camera and point it at the code.",
-                style: pw.TextStyle(fontSize: 14, color: PdfColors.grey700),
+                style: const pw.TextStyle(fontSize: 14, color: PdfColors.grey700),
               ),
             ],
           ),
