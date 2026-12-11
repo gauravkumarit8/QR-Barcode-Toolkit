@@ -219,4 +219,5 @@ const Map<String, String> stringsDe = {
   'notice.contactSite': 'Die Website auf dieser Kontaktkarte ({host}) hat ein Warnzeichen: {reason}',
   'notice.bankTransfer': 'Dieser Code verlangt eine Banküberweisung an {who}. Prüfe Name und Kontonummer in deiner Banking-App, bevor du bezahlst.',
   'notice.bankTransferAmount': 'Dieser Code verlangt eine Banküberweisung über {amount} an {who}. Prüfe Name und Kontonummer in deiner Banking-App, bevor du bezahlst.',
+  'history.limitBanner': 'Der kostenlose Verlauf behält deine letzten {limit} Einträge (du hast {count}); Favoriten bleiben immer erhalten. Sichere deinen Verlauf oder hol dir Pro, um alles zu behalten.',
 };

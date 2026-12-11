@@ -219,4 +219,5 @@ const Map<String, String> stringsEn = {
   'notice.contactSite': 'The website in this contact card ({host}) has a red flag: {reason}',
   'notice.bankTransfer': 'This code asks for a bank transfer to {who}. Check the name and account number in your bank app before you pay.',
   'notice.bankTransferAmount': 'This code asks for a bank transfer of {amount} to {who}. Check the name and account number in your bank app before you pay.',
+  'history.limitBanner': 'Free history keeps your latest {limit} items (you have {count}), and favorites are always kept. Back up your history, or get Pro to keep everything.',
 };

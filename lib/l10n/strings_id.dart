@@ -219,4 +219,5 @@ const Map<String, String> stringsId = {
   'notice.contactSite': 'Situs web di kartu kontak ini ({host}) memiliki tanda bahaya: {reason}',
   'notice.bankTransfer': 'Kode ini meminta transfer bank ke {who}. Periksa nama dan nomor rekening di aplikasi bank Anda sebelum membayar.',
   'notice.bankTransferAmount': 'Kode ini meminta transfer bank sebesar {amount} ke {who}. Periksa nama dan nomor rekening di aplikasi bank Anda sebelum membayar.',
+  'history.limitBanner': 'Riwayat gratis menyimpan {limit} item terbaru Anda (saat ini {count}), dan favorit selalu disimpan. Cadangkan riwayat Anda, atau beli Pro agar semuanya tersimpan.',
 };

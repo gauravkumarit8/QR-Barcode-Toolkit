@@ -219,4 +219,5 @@ const Map<String, String> stringsFr = {
   'notice.contactSite': 'Le site web de cette fiche de contact ({host}) présente un signal d\'alerte : {reason}',
   'notice.bankTransfer': 'Ce code demande un virement bancaire vers {who}. Vérifiez le nom et le numéro de compte dans votre appli bancaire avant de payer.',
   'notice.bankTransferAmount': 'Ce code demande un virement bancaire de {amount} vers {who}. Vérifiez le nom et le numéro de compte dans votre appli bancaire avant de payer.',
+  'history.limitBanner': 'L\'historique gratuit conserve vos {limit} derniers éléments (vous en avez {count}), et les favoris sont toujours conservés. Sauvegardez votre historique ou passez à Pro pour tout garder.',
 };

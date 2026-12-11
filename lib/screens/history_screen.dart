@@ -4,6 +4,7 @@ import '../l10n/app_strings.dart';
 import '../models/history_item.dart';
 import '../services/ad_pacing.dart';
 import '../services/export_service.dart';
+import '../services/history_backup_share.dart';
 import '../services/review_prompt.dart';
 import '../services/share_service.dart';
 import '../services/history_service.dart';
@@ -14,6 +15,7 @@ import '../utils/scan_content.dart';
 import '../widgets/native_ad_tile.dart';
 import '../widgets/pro_gate.dart';
 import '../widgets/safety_dialogs.dart';
+import 'settings_screen.dart';
 
 class HistoryScreen extends StatefulWidget {
   final ValueChanged<String> onRegenerate;
@@ -31,12 +33,26 @@ class _HistoryScreenState extends State<HistoryScreen> {
   List<HistoryItem>? _items; // null until first load
   String _query = '';
   bool _favoritesOnly = false;
+  DateTime? _bannerHiddenUntil;
 
   @override
   void initState() {
     super.initState();
     _load();
     HistoryService.changes.addListener(_load);
+    _loadBannerSnooze();
+  }
+
+  Future<void> _loadBannerSnooze() async {
+    final until = await _historyService.loadLimitBannerSnooze();
+    if (!mounted) return;
+    setState(() => _bannerHiddenUntil = until);
+  }
+
+  Future<void> _dismissLimitBanner() async {
+    final now = DateTime.now();
+    setState(() => _bannerHiddenUntil = now.add(HistoryService.limitBannerSnooze));
+    await _historyService.snoozeLimitBanner(now);
   }
 
   @override
@@ -253,6 +269,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     return Column(
       children: [
+        if (HistoryService.limitBannerVisible(
+          isPro: ProService.isPro.value,
+          count: all.length,
+          now: DateTime.now(),
+          hiddenUntil: _bannerHiddenUntil,
+        ))
+          _LimitBanner(
+            count: all.length,
+            onBackup: shareHistoryBackup,
+            onPro: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
+            onDismiss: _dismissLimitBanner,
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
           child: TextField(
@@ -504,6 +534,62 @@ class _DetailSheet extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Tells a free user that the history holds only the latest items, before the
+/// oldest ones start to drop off, and offers the two ways to avoid losing
+/// them: a text backup, or Pro.
+class _LimitBanner extends StatelessWidget {
+  final int count;
+  final VoidCallback onBackup;
+  final VoidCallback onPro;
+  final VoidCallback onDismiss;
+
+  const _LimitBanner({
+    required this.count,
+    required this.onBackup,
+    required this.onPro,
+    required this.onDismiss,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(14, 12, 8, 4),
+        decoration: BoxDecoration(
+          color: scheme.secondaryContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              s.t('history.limitBanner', {
+                'limit': HistoryService.freeTierLimit,
+                'count': count,
+              }),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: scheme.onSecondaryContainer),
+            ),
+            Wrap(
+              children: [
+                TextButton(onPressed: onBackup, child: Text(s.t('settings.backup'))),
+                TextButton(onPressed: onPro, child: Text(s.t('pro.seePro'))),
+                TextButton(onPressed: onDismiss, child: Text(s.t('common.gotIt'))),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

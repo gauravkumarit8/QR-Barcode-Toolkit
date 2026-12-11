@@ -219,4 +219,5 @@ const Map<String, String> stringsEs = {
   'notice.contactSite': 'El sitio web de esta tarjeta de contacto ({host}) tiene una señal de alerta: {reason}',
   'notice.bankTransfer': 'Este código solicita una transferencia bancaria a {who}. Comprueba el nombre y el número de cuenta en tu app del banco antes de pagar.',
   'notice.bankTransferAmount': 'Este código solicita una transferencia bancaria de {amount} a {who}. Comprueba el nombre y el número de cuenta en tu app del banco antes de pagar.',
+  'history.limitBanner': 'El historial gratuito conserva tus últimos {limit} elementos (tienes {count}) y los favoritos se conservan siempre. Haz una copia de seguridad o consigue Pro para conservarlo todo.',
 };

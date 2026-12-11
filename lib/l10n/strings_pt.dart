@@ -219,4 +219,5 @@ const Map<String, String> stringsPt = {
   'notice.contactSite': 'O site deste cartão de contato ({host}) tem um sinal de alerta: {reason}',
   'notice.bankTransfer': 'Este código pede uma transferência bancária para {who}. Confira o nome e o número da conta no app do seu banco antes de pagar.',
   'notice.bankTransferAmount': 'Este código pede uma transferência bancária de {amount} para {who}. Confira o nome e o número da conta no app do seu banco antes de pagar.',
+  'history.limitBanner': 'O histórico gratuito guarda seus últimos {limit} itens (você tem {count}), e os favoritos são sempre mantidos. Faça um backup do histórico ou adquira o Pro para guardar tudo.',
 };
