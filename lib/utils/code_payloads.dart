@@ -51,7 +51,7 @@ class CodePayloads {
   /// Message for an email field, or null when it is empty or valid.
   static String? emailError(String value) {
     if (value.trim().isEmpty || isValidEmail(value)) return null;
-    return 'Enter an email like name@example.com';
+    return 'gen.errEmail';
   }
 
   static String mailto({required String address, String subject = '', String body = ''}) {
@@ -90,7 +90,7 @@ class CodePayloads {
   /// Message for a location field, or null when it is empty or valid.
   static String? locationError(String value) {
     if (value.trim().isEmpty || geo(value).isNotEmpty) return null;
-    return 'Enter latitude and longitude, like 48.8584, 2.2945';
+    return 'gen.errLocation';
   }
 
   /// At most 6 decimals, without trailing zeros.
@@ -115,7 +115,7 @@ class CodePayloads {
   /// Message for a WhatsApp number field, or null when it is empty or valid.
   static String? whatsappError(String value) {
     if (value.trim().isEmpty || whatsappNumber(value).isNotEmpty) return null;
-    return 'Enter the full number with country code, like +91 98765 43210';
+    return 'gen.errWhatsapp';
   }
 
   /// A `https://wa.me/<number>` link that opens a chat, with an optional

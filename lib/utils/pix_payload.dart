@@ -38,7 +38,7 @@ class PixPayload {
 
   static String? keyError(String value) {
     if (value.trim().isEmpty || normalizeKey(value) != null) return null;
-    return 'Enter a CPF, CNPJ, phone (+55...), email or random Pix key';
+    return 'gen.errPixKey';
   }
 
   /// Returns '' when [raw] is empty (the payer chooses), the amount as
@@ -57,7 +57,7 @@ class PixPayload {
   }
 
   static String? amountError(String value) {
-    return normalizeAmount(value) == null ? 'Enter an amount like 25 or 25,50' : null;
+    return normalizeAmount(value) == null ? 'gen.errAmount' : null;
   }
 
   /// Returns the Pix code text, or null when the key, name, city or amount is

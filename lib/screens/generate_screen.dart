@@ -255,16 +255,16 @@ class _GenerateScreenState extends State<GenerateScreen> {
       _barcodeFormat == _BarcodeFormat.itf14;
 
   String get _barcodeHint => switch (_barcodeFormat) {
-        _BarcodeFormat.code128 => 'Letters, numbers and symbols',
-        _BarcodeFormat.ean13 => '12 or 13 digits',
-        _BarcodeFormat.ean8 => '7 or 8 digits',
-        _BarcodeFormat.upcA => '11 or 12 digits',
-        _BarcodeFormat.upcE => '6 to 8 digits',
-        _BarcodeFormat.code39 => 'Capital letters, digits and a few symbols',
-        _BarcodeFormat.code93 => 'Capital letters, digits and a few symbols',
-        _BarcodeFormat.codabar => 'Digits and - \$ : / . +  (start and end with A, B, C or D)',
-        _BarcodeFormat.itf => 'Digits only, an even number of them',
-        _BarcodeFormat.itf14 => '13 or 14 digits',
+        _BarcodeFormat.code128 => _t('gen.hintCode128'),
+        _BarcodeFormat.ean13 => _t('gen.hintEan13'),
+        _BarcodeFormat.ean8 => _t('gen.hintEan8'),
+        _BarcodeFormat.upcA => _t('gen.hintUpcA'),
+        _BarcodeFormat.upcE => _t('gen.hintUpcE'),
+        _BarcodeFormat.code39 => _t('gen.hintCode39'),
+        _BarcodeFormat.code93 => _t('gen.hintCode39'),
+        _BarcodeFormat.codabar => _t('gen.hintCodabar'),
+        _BarcodeFormat.itf => _t('gen.hintItf'),
+        _BarcodeFormat.itf14 => _t('gen.hintItf14'),
       };
 
   bool get _hasData => _selected == _GenType.barcode
@@ -319,7 +319,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
       if (!mounted) return;
       setState(() => _logoBytes = bytes);
     } catch (_) {
-      _snack('Could not open that image');
+      _snack(_t('gen.couldNotOpenImage'));
     }
   }
 
@@ -359,7 +359,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
     if (bytes == null) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Could not save image')));
+            .showSnackBar(SnackBar(content: Text(_t('gen.couldNotSaveImage'))));
       }
       return;
     }
@@ -376,7 +376,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ok ? 'Saved to gallery' : 'Save failed')),
+        SnackBar(content: Text(ok ? _t('gen.savedToGallery') : _t('gen.saveFailed'))),
       );
     }
     if (ok) ReviewPrompt.recordPositiveAction();
@@ -391,7 +391,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
     if (bytes == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not attach the image — sharing text only')),
+          SnackBar(content: Text(_t('gen.shareTextOnly'))),
         );
       }
       await ShareService.text(shareText);
@@ -403,6 +403,13 @@ class _GenerateScreenState extends State<GenerateScreen> {
     );
     ReviewPrompt.recordPositiveAction();
   }
+
+  /// Shorthand for translated text in this screen.
+  String _t(String key, [Map<String, Object?> args = const {}]) =>
+      AppStrings.of(context).t(key, args);
+
+  /// Field checks return a translation key (or null when the value is fine).
+  String? _err(String? key) => key == null ? null : _t(key);
 
   void _snack(String message) {
     if (!mounted) return;
@@ -424,14 +431,14 @@ class _GenerateScreenState extends State<GenerateScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
               child: Text(
-                'Print-quality export',
+                _t('gen.printQuality'),
                 style: Theme.of(sheetContext).textTheme.titleMedium,
               ),
             ),
             ListTile(
               leading: const Icon(Icons.image_outlined),
-              title: const Text('High-resolution PNG'),
-              subtitle: const Text('2048 px wide, saved to your gallery'),
+              title: Text(_t('gen.highResPng')),
+              subtitle: Text(_t('gen.highResPngSub')),
               trailing: isPro ? null : proChip,
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -440,8 +447,8 @@ class _GenerateScreenState extends State<GenerateScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.draw_outlined),
-              title: const Text('SVG (vector)'),
-              subtitle: const Text('Scales to any size without blurring'),
+              title: Text(_t('gen.svgVector')),
+              subtitle: Text(_t('gen.svgVectorSub')),
               trailing: isPro ? null : proChip,
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -451,8 +458,8 @@ class _GenerateScreenState extends State<GenerateScreen> {
             if (_selected == _GenType.wifi)
               ListTile(
                 leading: const Icon(Icons.wifi),
-                title: const Text('Wi-Fi sign (PDF)'),
-                subtitle: const Text('A page to print and put on a wall or table'),
+                title: Text(_t('gen.wifiSignPdf')),
+                subtitle: Text(_t('gen.wifiSignPdfSub')),
                 trailing: isPro ? null : proChip,
                 onTap: () {
                   Navigator.pop(sheetContext);
@@ -462,8 +469,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
               child: Text(
-                'Both include the blank margin scanners need. '
-                "Don't print smaller than about 2 cm (0.8 in) wide.",
+                _t('gen.marginNote'),
                 style: Theme.of(sheetContext).textTheme.bodySmall,
               ),
             ),
@@ -485,22 +491,22 @@ class _GenerateScreenState extends State<GenerateScreen> {
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (context, setDialogState) => AlertDialog(
-            title: const Text('Wi-Fi sign'),
+            title: Text(_t('gen.wifiSignTitle')),
             content: CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               value: showPassword,
               onChanged: (v) => setDialogState(() => showPassword = v ?? false),
-              title: const Text('Print the password under the code'),
-              subtitle: const Text('Guests can then also type it in by hand'),
+              title: Text(_t('gen.printPassword')),
+              subtitle: Text(_t('gen.printPasswordSub')),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancel'),
+                child: Text(_t('common.cancel')),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('Create PDF'),
+                child: Text(_t('gen.createPdf')),
               ),
             ],
           ),
@@ -523,7 +529,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
         mimeType: 'application/pdf',
       );
     } catch (_) {
-      _snack('Could not create the PDF');
+      _snack(_t('gen.couldNotCreatePdf'));
     }
   }
 
@@ -535,7 +541,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
     final bytes = await _capturePreviewPng(targetWidth: 2048);
     if (mounted) setState(() => _saving = false);
     if (bytes == null) {
-      _snack('Could not create the image');
+      _snack(_t('gen.couldNotCreateImage'));
       return;
     }
     var ok = true;
@@ -547,7 +553,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
     } catch (_) {
       ok = false;
     }
-    _snack(ok ? 'Saved a 2048 px image to your gallery' : 'Save failed');
+    _snack(ok ? _t('gen.savedPrintImage') : _t('gen.saveFailed'));
     if (ok) ReviewPrompt.recordPositiveAction();
   }
 
@@ -561,12 +567,12 @@ class _GenerateScreenState extends State<GenerateScreen> {
           ? SvgExport.linear(_barcode, _barcodeValueController.text)
           : SvgExport.qr(_qrData);
     } on FormatException {
-      _snack('This text is too long to fit in a QR code');
+      _snack(_t('gen.tooLong'));
       return;
     } catch (_) {
       _snack(_selected == _GenType.barcode
-          ? 'This value is not valid for the chosen barcode format'
-          : 'Could not create the SVG');
+          ? _t('gen.invalidBarcode')
+          : _t('gen.couldNotCreateSvg'));
       return;
     }
     try {
@@ -577,7 +583,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
         mimeType: 'image/svg+xml',
       );
     } catch (_) {
-      _snack('Could not share the file');
+      _snack(_t('gen.couldNotShare'));
     }
   }
 
@@ -592,7 +598,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
     ));
     if (mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Saved to history')));
+          .showSnackBar(SnackBar(content: Text(_t('scan.savedToHistory'))));
     }
   }
 
@@ -629,10 +635,10 @@ class _GenerateScreenState extends State<GenerateScreen> {
                 padding: const EdgeInsets.all(16),
                 color: Colors.white,
                 child: !_hasData
-                    ? const SizedBox(
+                    ? SizedBox(
                         height: 200,
                         width: 250,
-                        child: Center(child: Text('Preview')),
+                        child: Center(child: Text(_t('gen.preview'))),
                       )
                     : _selected == _GenType.barcode
                         ? BarcodeWidget(
@@ -646,7 +652,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
                               height: 120,
                               child: Center(
                                 child: Text(
-                                  'Invalid value for this format',
+                                  _t('gen.invalidFormat'),
                                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                                   textAlign: TextAlign.center,
                                 ),
@@ -672,12 +678,12 @@ class _GenerateScreenState extends State<GenerateScreen> {
                                 ? null
                                 : ResizeImage(MemoryImage(_logoBytes!), width: 128),
                             embeddedImageStyle: const QrEmbeddedImageStyle(size: Size(44, 44)),
-                            errorStateBuilder: (context, error) => const SizedBox(
+                            errorStateBuilder: (context, error) => SizedBox(
                               width: 200,
                               height: 200,
                               child: Center(
                                 child: Text(
-                                  'Too much data for this style.\nTry a shorter text or remove the logo.',
+                                  _t('gen.tooMuchData'),
                                   textAlign: TextAlign.center,
                                 ),
                               ),
@@ -702,8 +708,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    'Static code: the information is stored in the code itself, '
-                    'so it never expires. No account, no tracking.',
+                    _t('gen.staticNote'),
                     style: Theme.of(context)
                         .textTheme
                         .bodySmall
@@ -721,24 +726,24 @@ class _GenerateScreenState extends State<GenerateScreen> {
             children: [
               FilledButton(
                 onPressed: !_hasData || _saving ? null : _savePng,
-                child: Text(_saving ? 'Saving…' : 'Save PNG'),
+                child: Text(_saving ? _t('gen.saving') : _t('gen.savePng')),
               ),
-              OutlinedButton(onPressed: !_hasData ? null : _share, child: const Text('Share')),
+              OutlinedButton(onPressed: !_hasData ? null : _share, child: Text(_t('common.share'))),
               OutlinedButton(
                 onPressed: !_hasData ? null : _saveToHistory,
-                child: const Text('Save to History'),
+                child: Text(_t('gen.saveToHistory')),
               ),
               OutlinedButton.icon(
                 onPressed: !_hasData ? null : _openPrintSheet,
                 icon: const Icon(Icons.print_outlined),
-                label: const Text('Print quality'),
+                label: Text(_t('gen.printQualityShort')),
               ),
               OutlinedButton.icon(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const PrintSheetScreen()),
                 ),
                 icon: const Icon(Icons.grid_view_outlined),
-                label: const Text('Sheet of codes (PDF)'),
+                label: Text(_t('gen.sheetOfCodes')),
               ),
             ],
           ),
@@ -755,16 +760,16 @@ class _GenerateScreenState extends State<GenerateScreen> {
       childrenPadding: const EdgeInsets.only(bottom: 8),
       title: Row(
         children: [
-          const Text('Style'),
+          Text(_t('gen.style')),
           const SizedBox(width: 8),
           if (!isPro)
             const Chip(label: Text('Pro'), visualDensity: VisualDensity.compact),
         ],
       ),
-      subtitle: const Text('Colors, rounded dots, logo'),
+      subtitle: Text(_t('gen.styleSub')),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Code color', style: labelStyle),
+        Text(_t('gen.codeColor'), style: labelStyle),
         const SizedBox(height: 8),
         Wrap(
           spacing: 12,
@@ -780,7 +785,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
           ],
         ),
         const SizedBox(height: 12),
-        Text('Background', style: labelStyle),
+        Text(_t('gen.background'), style: labelStyle),
         const SizedBox(height: 8),
         Wrap(
           spacing: 12,
@@ -797,7 +802,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Rounded dots'),
+          title: Text(_t('gen.roundedDots')),
           value: _rounded,
           onChanged: (v) => setState(() => _rounded = v),
         ),
@@ -807,21 +812,18 @@ class _GenerateScreenState extends State<GenerateScreen> {
             OutlinedButton.icon(
               onPressed: _pickLogo,
               icon: const Icon(Icons.add_photo_alternate_outlined),
-              label: Text(_logoBytes == null ? 'Add logo' : 'Change logo'),
+              label: Text(_logoBytes == null ? _t('gen.addLogo') : _t('gen.changeLogo')),
             ),
             if (_logoBytes != null)
               TextButton(
                 onPressed: () => setState(() => _logoBytes = null),
-                child: const Text('Remove logo'),
+                child: Text(_t('gen.removeLogo')),
               ),
           ],
         ),
         const SizedBox(height: 8),
         Text(
-          'Only dark-on-light colors are offered, because scanners need them. '
-          'Try any style for free; saving or sharing a styled code needs Pro, '
-          'or one short ad. SVG export is always plain black and white. '
-          'Test a styled code with a scanner before you print it.',
+          _t('gen.styleNote'),
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
@@ -835,18 +837,18 @@ class _GenerateScreenState extends State<GenerateScreen> {
           controller: _textController,
           maxLines: 4,
           minLines: 1,
-          decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'Text'),
+          decoration: InputDecoration(border: OutlineInputBorder(), labelText: _t('gen.typeText')),
           onChanged: (_) => setState(() {}),
         );
       case _GenType.url:
         return TextField(
           controller: _urlController,
           keyboardType: TextInputType.url,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             border: OutlineInputBorder(),
             labelText: 'URL',
             hintText: 'example.com',
-            helperText: 'https:// is added if you leave it out',
+            helperText: _t('gen.urlHelper'),
           ),
           onChanged: (_) => setState(() {}),
         );
@@ -854,7 +856,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
         return TextField(
           controller: _phoneController,
           keyboardType: TextInputType.phone,
-          decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'Phone number'),
+          decoration: InputDecoration(border: OutlineInputBorder(), labelText: _t('gen.fieldPhone')),
           onChanged: (_) => setState(() {}),
         );
       case _GenType.wifi:
@@ -862,31 +864,31 @@ class _GenerateScreenState extends State<GenerateScreen> {
           children: [
             TextField(
               controller: _ssidController,
-              decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'Network name (SSID)'),
+              decoration: InputDecoration(border: OutlineInputBorder(), labelText: _t('gen.ssid')),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _passwordController,
               obscureText: true,
-              decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'Password'),
+              decoration: InputDecoration(border: OutlineInputBorder(), labelText: _t('gen.password')),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<_WifiEncryption>(
               value: _wifiEncryption,
-              decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'Encryption'),
-              items: const [
+              decoration: InputDecoration(border: OutlineInputBorder(), labelText: _t('gen.encryption')),
+              items: [
                 DropdownMenuItem(value: _WifiEncryption.wpa, child: Text('WPA/WPA2')),
                 DropdownMenuItem(value: _WifiEncryption.wep, child: Text('WEP')),
-                DropdownMenuItem(value: _WifiEncryption.none, child: Text('None')),
+                DropdownMenuItem(value: _WifiEncryption.none, child: Text(_t('gen.encNone'))),
               ],
               onChanged: (v) => setState(() => _wifiEncryption = v ?? _wifiEncryption),
             ),
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
-              title: const Text('Hidden network'),
+              title: Text(_t('gen.hiddenNetwork')),
               value: _wifiHidden,
               onChanged: (v) => setState(() => _wifiHidden = v ?? false),
             ),
@@ -905,7 +907,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
                 border: const OutlineInputBorder(),
                 labelText: 'UPI ID',
                 hintText: 'name@bank',
-                errorText: UpiLink.vpaError(_upiIdController.text),
+                errorText: _err(UpiLink.vpaError(_upiIdController.text)),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -914,9 +916,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
               controller: _upiNameController,
               maxLength: UpiLink.nameMax,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Payee name (optional)',
+                labelText: _t('gen.payeeName'),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -927,9 +929,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
               decoration: InputDecoration(
                 border: const OutlineInputBorder(),
-                labelText: 'Amount in \u20B9 (optional)',
-                helperText: 'Leave empty to let the payer enter it',
-                errorText: UpiLink.amountError(_upiAmountController.text),
+                labelText: _t('gen.amountRupees'),
+                helperText: _t('gen.amountHelper'),
+                errorText: _err(UpiLink.amountError(_upiAmountController.text)),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -937,15 +939,14 @@ class _GenerateScreenState extends State<GenerateScreen> {
             TextField(
               controller: _upiNoteController,
               maxLength: UpiLink.noteMax,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Note (optional)',
+                labelText: _t('gen.noteOptional'),
               ),
               onChanged: (_) => setState(() {}),
             ),
             Text(
-              'Anyone who scans this code pays this UPI ID, so check it '
-              'carefully. Test the code with your own UPI app before you print it.',
+              _t('gen.upiWarning'),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.outline,
                   ),
@@ -962,9 +963,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
               enableSuggestions: false,
               decoration: InputDecoration(
                 border: const OutlineInputBorder(),
-                labelText: 'Pix key',
-                helperText: 'CPF, CNPJ, phone (+55...), email or random key',
-                errorText: PixPayload.keyError(_pixKeyController.text),
+                labelText: _t('gen.pixKey'),
+                helperText: _t('gen.pixKeyHelper'),
+                errorText: _err(PixPayload.keyError(_pixKeyController.text)),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -973,10 +974,10 @@ class _GenerateScreenState extends State<GenerateScreen> {
               controller: _pixNameController,
               maxLength: PixPayload.nameMax,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Receiver name',
-                helperText: 'Shown to the payer. Accents are removed.',
+                labelText: _t('gen.receiverName'),
+                helperText: _t('gen.receiverNameHelper'),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -985,9 +986,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
               controller: _pixCityController,
               maxLength: PixPayload.cityMax,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'City',
+                labelText: _t('gen.city'),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -998,9 +999,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
               decoration: InputDecoration(
                 border: const OutlineInputBorder(),
-                labelText: 'Amount in R\$ (optional)',
-                helperText: 'Leave empty to let the payer enter it',
-                errorText: PixPayload.amountError(_pixAmountController.text),
+                labelText: _t('gen.amountReais'),
+                helperText: _t('gen.amountHelper'),
+                errorText: _err(PixPayload.amountError(_pixAmountController.text)),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1008,14 +1009,14 @@ class _GenerateScreenState extends State<GenerateScreen> {
             TextField(
               controller: _pixMessageController,
               maxLength: 40,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Message (optional)',
+                labelText: _t('gen.messageOptional'),
               ),
               onChanged: (_) => setState(() {}),
             ),
             Text(
-              'Anyone who scans this code pays this Pix key, so check it carefully. Test the code with your own bank app before you print it.',
+              _t('gen.pixWarning'),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.outline,
                   ),
@@ -1030,9 +1031,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
               controller: _sepaNameController,
               maxLength: SepaPayload.nameMax,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Receiver name',
+                labelText: _t('gen.receiverName'),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1045,7 +1046,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
               decoration: InputDecoration(
                 border: const OutlineInputBorder(),
                 labelText: 'IBAN',
-                errorText: SepaPayload.ibanError(_sepaIbanController.text),
+                errorText: _err(SepaPayload.ibanError(_sepaIbanController.text)),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1057,9 +1058,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
               textCapitalization: TextCapitalization.characters,
               decoration: InputDecoration(
                 border: const OutlineInputBorder(),
-                labelText: 'BIC (optional)',
-                helperText: 'Usually not needed inside the euro area',
-                errorText: SepaPayload.bicError(_sepaBicController.text),
+                labelText: _t('gen.bicOptional'),
+                helperText: _t('gen.bicHelper'),
+                errorText: _err(SepaPayload.bicError(_sepaBicController.text)),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1070,9 +1071,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
               decoration: InputDecoration(
                 border: const OutlineInputBorder(),
-                labelText: 'Amount in \u20AC (optional)',
-                helperText: 'Leave empty to let the payer enter it',
-                errorText: SepaPayload.amountError(_sepaAmountController.text),
+                labelText: _t('gen.amountEuro'),
+                helperText: _t('gen.amountHelper'),
+                errorText: _err(SepaPayload.amountError(_sepaAmountController.text)),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1080,14 +1081,14 @@ class _GenerateScreenState extends State<GenerateScreen> {
             TextField(
               controller: _sepaReferenceController,
               maxLength: SepaPayload.textMax,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Payment reference (optional)',
+                labelText: _t('gen.paymentReference'),
               ),
               onChanged: (_) => setState(() {}),
             ),
             Text(
-              'Anyone who scans this code can send money to this account, so check the IBAN carefully. Test the code with your own banking app before you print it.',
+              _t('gen.sepaWarning'),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.outline,
                   ),
@@ -1103,17 +1104,17 @@ class _GenerateScreenState extends State<GenerateScreen> {
               autocorrect: false,
               decoration: InputDecoration(
                 border: const OutlineInputBorder(),
-                labelText: 'Email address',
-                errorText: CodePayloads.emailError(_emailController.text),
+                labelText: _t('gen.emailAddress'),
+                errorText: _err(CodePayloads.emailError(_emailController.text)),
               ),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _emailSubjectController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Subject (optional)',
+                labelText: _t('gen.subjectOptional'),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1122,9 +1123,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
               controller: _emailBodyController,
               maxLines: 4,
               minLines: 1,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Message (optional)',
+                labelText: _t('gen.messageOptional'),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1136,9 +1137,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
             TextField(
               controller: _smsNumberController,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Phone number',
+                labelText: _t('gen.fieldPhone'),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1147,9 +1148,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
               controller: _smsMessageController,
               maxLines: 4,
               minLines: 1,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Message (optional)',
+                labelText: _t('gen.messageOptional'),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1163,9 +1164,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
               keyboardType: TextInputType.phone,
               decoration: InputDecoration(
                 border: const OutlineInputBorder(),
-                labelText: 'WhatsApp number',
-                helperText: 'Include the country code, like +91 98765 43210',
-                errorText: CodePayloads.whatsappError(_waNumberController.text),
+                labelText: _t('gen.whatsappNumber'),
+                helperText: _t('gen.whatsappHelper'),
+                errorText: _err(CodePayloads.whatsappError(_waNumberController.text)),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1174,9 +1175,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
               controller: _waMessageController,
               maxLines: 4,
               minLines: 1,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Message (optional)',
+                labelText: _t('gen.messageOptional'),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1188,10 +1189,10 @@ class _GenerateScreenState extends State<GenerateScreen> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
           decoration: InputDecoration(
             border: const OutlineInputBorder(),
-            labelText: 'Latitude, longitude',
+            labelText: _t('gen.latLng'),
             hintText: '48.8584, 2.2945',
-            helperText: 'Paste coordinates copied from a maps app',
-            errorText: CodePayloads.locationError(_locationController.text),
+            helperText: _t('gen.latLngHelper'),
+            errorText: _err(CodePayloads.locationError(_locationController.text)),
           ),
           onChanged: (_) => setState(() {}),
         );
@@ -1201,9 +1202,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
             TextField(
               controller: _contactNameController,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Name',
+                labelText: _t('gen.name'),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1211,9 +1212,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
             TextField(
               controller: _contactPhoneController,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Phone (optional)',
+                labelText: _t('gen.phoneOptional'),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1224,8 +1225,8 @@ class _GenerateScreenState extends State<GenerateScreen> {
               autocorrect: false,
               decoration: InputDecoration(
                 border: const OutlineInputBorder(),
-                labelText: 'Email (optional)',
-                errorText: CodePayloads.emailError(_contactEmailController.text),
+                labelText: _t('gen.emailOptional'),
+                errorText: _err(CodePayloads.emailError(_contactEmailController.text)),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1233,9 +1234,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
             TextField(
               controller: _contactOrgController,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Company (optional)',
+                labelText: _t('gen.companyOptional'),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1244,9 +1245,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
               controller: _contactWebsiteController,
               keyboardType: TextInputType.url,
               autocorrect: false,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Website (optional)',
+                labelText: _t('gen.websiteOptional'),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -1257,7 +1258,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
           children: [
             DropdownButtonFormField<_BarcodeFormat>(
               value: _barcodeFormat,
-              decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'Format'),
+              decoration: InputDecoration(border: OutlineInputBorder(), labelText: _t('gen.format')),
               items: const [
                 DropdownMenuItem(value: _BarcodeFormat.code128, child: Text('Code128')),
                 DropdownMenuItem(value: _BarcodeFormat.ean13, child: Text('EAN-13')),
@@ -1281,7 +1282,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
                   _barcodeNeedsDigits ? [FilteringTextInputFormatter.digitsOnly] : null,
               decoration: InputDecoration(
                 border: const OutlineInputBorder(),
-                labelText: 'Value',
+                labelText: _t('gen.value'),
                 helperText: _barcodeHint,
               ),
               onChanged: (_) => setState(() {}),
@@ -1294,13 +1295,13 @@ class _GenerateScreenState extends State<GenerateScreen> {
   String _labelFor(_GenType type) {
     switch (type) {
       case _GenType.text:
-        return 'Text';
+        return _t('gen.typeText');
       case _GenType.url:
         return 'URL';
       case _GenType.wifi:
-        return 'WiFi';
+        return _t('gen.typeWifi');
       case _GenType.phone:
-        return 'Phone';
+        return _t('gen.typePhone');
       case _GenType.upi:
         return 'UPI';
       case _GenType.pix:
@@ -1308,17 +1309,17 @@ class _GenerateScreenState extends State<GenerateScreen> {
       case _GenType.sepa:
         return 'SEPA';
       case _GenType.email:
-        return 'Email';
+        return _t('gen.typeEmail');
       case _GenType.sms:
         return 'SMS';
       case _GenType.whatsapp:
         return 'WhatsApp';
       case _GenType.location:
-        return 'Location';
+        return _t('gen.typeLocation');
       case _GenType.contact:
-        return 'Contact';
+        return _t('gen.typeContact');
       case _GenType.barcode:
-        return 'Barcode';
+        return _t('gen.typeBarcode');
     }
   }
 }

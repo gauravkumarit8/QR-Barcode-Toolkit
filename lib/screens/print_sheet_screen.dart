@@ -27,6 +27,10 @@ class _PrintSheetScreenState extends State<PrintSheetScreen> {
     super.dispose();
   }
 
+  /// Shorthand for translated text in this screen.
+  String _t(String key, [Map<String, Object?> args = const {}]) =>
+      AppStrings.of(context).t(key, args);
+
   void _snack(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -37,18 +41,18 @@ class _PrintSheetScreenState extends State<PrintSheetScreen> {
   Future<void> _create() async {
     final items = SheetItem.parse(_controller.text);
     if (items.isEmpty) {
-      _snack('Type or paste at least one line first');
+      _snack(_t('sheet.emptyInput'));
       return;
     }
     final isPro = ProService.isPro.value;
     final limit = isPro ? _proLimit : _freeLimit;
     if (items.length > limit) {
       if (isPro) {
-        _snack('A sheet holds up to $_proLimit codes. You have ${items.length}.');
+        _snack(_t('sheet.limitProUser', {'limit': _proLimit, 'count': items.length}));
       } else {
         await showProRequired(
           context,
-          feature: 'Sheets of up to $_proLimit codes (free: $_freeLimit)',
+          feature: _t('sheet.limitPro', {'limit': _proLimit, 'free': _freeLimit}),
         );
       }
       return;
@@ -61,7 +65,7 @@ class _PrintSheetScreenState extends State<PrintSheetScreen> {
     final valid = items.where((i) => PdfSheets.canEncode(i.value)).toList();
     final skipped = items.length - valid.length;
     if (valid.isEmpty) {
-      _snack('None of these lines fit in a QR code. Try shorter text.');
+      _snack(_t('sheet.noneFit'));
       return;
     }
 
@@ -76,10 +80,10 @@ class _PrintSheetScreenState extends State<PrintSheetScreen> {
         mimeType: 'application/pdf',
       );
       if (skipped > 0) {
-        _snack('$skipped line(s) were too long for a QR code and were left out');
+        _snack(_t('sheet.skipped', {'count': skipped}));
       }
     } catch (_) {
-      _snack('Could not create the PDF');
+      _snack(_t('gen.couldNotCreatePdf'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -91,16 +95,14 @@ class _PrintSheetScreenState extends State<PrintSheetScreen> {
     final count = SheetItem.parse(_controller.text).length;
     final pages = (count / 12).ceil();
     return Scaffold(
-      appBar: AppBar(title: const Text('Printable sheet of codes')),
+      appBar: AppBar(title: Text(_t('sheet.title'))),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'One code per line. Put a caption before a comma, like '
-              '"Table 1, https://example.com/menu?t=1". A line without a '
-              'caption is printed under its own text.',
+              _t('sheet.intro'),
               style: text.bodyMedium,
             ),
             const SizedBox(height: 12),
@@ -120,15 +122,18 @@ class _PrintSheetScreenState extends State<PrintSheetScreen> {
             const SizedBox(height: 8),
             Text(
               count == 0
-                  ? 'Free: up to $_freeLimit codes per sheet. Pro: up to $_proLimit.'
-                  : '$count code${count == 1 ? '' : 's'} on $pages page${pages == 1 ? '' : 's'} '
-                      '(free: up to $_freeLimit, Pro: up to $_proLimit)',
+                  ? _t('sheet.countNone', {'free': _freeLimit, 'limit': _proLimit})
+                  : _t('sheet.count', {
+                      'count': count,
+                      'pages': pages,
+                      'free': _freeLimit,
+                      'limit': _proLimit,
+                    }),
               style: text.bodySmall,
             ),
             const SizedBox(height: 4),
             Text(
-              'Captions print in English letters only. Captions in other '
-              'scripts are left out, but the codes still work.',
+              _t('sheet.captionNote'),
               style: text.bodySmall,
             ),
             const SizedBox(height: 20),
@@ -143,7 +148,7 @@ class _PrintSheetScreenState extends State<PrintSheetScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.picture_as_pdf_outlined),
-                label: Text(_busy ? 'Creating…' : 'Create PDF'),
+                label: Text(_busy ? _t('sheet.creating') : _t('gen.createPdf')),
               ),
             ),
           ],

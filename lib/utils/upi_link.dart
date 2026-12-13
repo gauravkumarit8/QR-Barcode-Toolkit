@@ -41,13 +41,13 @@ class UpiLink {
   /// Message for the UPI ID field, or null when it is empty or valid.
   static String? vpaError(String value) {
     if (value.trim().isEmpty || isValidVpa(value)) return null;
-    return 'Enter a UPI ID like name@bank';
+    return 'gen.errUpiId';
   }
 
   /// Message for the amount field, or null when it is empty or valid.
   static String? amountError(String value) {
     return normalizeAmount(value) == null
-        ? 'Enter an amount like 499 or 499.50'
+        ? 'gen.errUpiAmount'
         : null;
   }
 

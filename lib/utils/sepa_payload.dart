@@ -27,13 +27,13 @@ class SepaPayload {
 
   static String? ibanError(String value) {
     if (value.trim().isEmpty || isValidIban(value)) return null;
-    return 'This IBAN does not look right. Check each digit.';
+    return 'gen.errIban';
   }
 
   static String? bicError(String value) {
     final v = value.trim().toUpperCase();
     if (v.isEmpty || _bic.hasMatch(v)) return null;
-    return 'A BIC has 8 or 11 letters and digits';
+    return 'gen.errBic';
   }
 
   /// '' when empty, the amount as "12.50" when valid, or null when invalid.
@@ -51,7 +51,7 @@ class SepaPayload {
   }
 
   static String? amountError(String value) {
-    return normalizeAmount(value) == null ? 'Enter an amount like 25 or 25,50' : null;
+    return normalizeAmount(value) == null ? 'gen.errAmount' : null;
   }
 
   /// Returns the EPC QR text, or null when the name, IBAN, BIC or amount is
