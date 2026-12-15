@@ -87,7 +87,10 @@ class _GenerateScreenState extends State<GenerateScreen> {
   // QR style (Pro). Colours are 0xAARRGGBB integers, see QrStyleRules.
   int _fgArgb = QrStyleRules.defaultForeground;
   int _bgArgb = QrStyleRules.defaultBackground;
-  bool _rounded = false;
+  bool _rounded = false; // shape of the dots
+  bool _roundedCorners = false; // shape of the three big corner squares
+  bool _frameOn = false; // a border with text ("SCAN ME") around the code
+  final _frameTextController = TextEditingController();
   Uint8List? _logoBytes;
   _BarcodeFormat _barcodeFormat = _BarcodeFormat.code128;
 
@@ -129,6 +132,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
     _smsMessageController.dispose();
     _waNumberController.dispose();
     _waMessageController.dispose();
+    _frameTextController.dispose();
     _locationController.dispose();
     _contactNameController.dispose();
     _contactPhoneController.dispose();
@@ -295,6 +299,8 @@ class _GenerateScreenState extends State<GenerateScreen> {
         foreground: _fgArgb,
         background: _bgArgb,
         rounded: _rounded,
+        roundedCorners: _roundedCorners,
+        framed: _frameOn,
         hasLogo: _logoBytes != null,
       );
 
@@ -305,6 +311,52 @@ class _GenerateScreenState extends State<GenerateScreen> {
       QrEcLevel.medium => QrErrorCorrectLevel.M,
       QrEcLevel.high => QrErrorCorrectLevel.H,
     };
+  }
+
+  /// Puts the code inside a border with a text bar underneath (default
+  /// "SCAN ME"), when the frame option is on. The frame is part of the
+  /// preview, so PNG export and print-quality export include it. SVG export
+  /// stays plain.
+  Widget _wrapFrame(Widget code) {
+    if (!_frameOn) return code;
+    final fg = Color(_fgArgb);
+    final bg = Color(_bgArgb);
+    final typed = _frameTextController.text.trim();
+    final label = typed.isEmpty ? _t('gen.scanMeText') : typed;
+    return Container(
+      decoration: BoxDecoration(
+        color: bg,
+        border: Border.all(color: fg, width: 4),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Plenty of light margin around the code, so scanners can find it.
+          Padding(padding: const EdgeInsets.all(18), child: code),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+            decoration: BoxDecoration(
+              color: fg,
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(10)),
+            ),
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: bg,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _pickLogo() async {
@@ -659,14 +711,14 @@ class _GenerateScreenState extends State<GenerateScreen> {
                               ),
                             ),
                           )
-                        : QrImageView(
+                        : _wrapFrame(QrImageView(
                             data: _qrData,
                             version: QrVersions.auto,
                             size: 200,
                             backgroundColor: Color(_bgArgb),
                             errorCorrectionLevel: _errorLevel,
                             eyeStyle: QrEyeStyle(
-                              eyeShape: _rounded ? QrEyeShape.circle : QrEyeShape.square,
+                              eyeShape: _roundedCorners ? QrEyeShape.circle : QrEyeShape.square,
                               color: Color(_fgArgb),
                             ),
                             dataModuleStyle: QrDataModuleStyle(
@@ -688,7 +740,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
                                 ),
                               ),
                             ),
-                          ),
+                          )),
               ),
             ),
           ),
@@ -806,6 +858,33 @@ class _GenerateScreenState extends State<GenerateScreen> {
           value: _rounded,
           onChanged: (v) => setState(() => _rounded = v),
         ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(_t('gen.roundedCorners')),
+          value: _roundedCorners,
+          onChanged: (v) => setState(() => _roundedCorners = v),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(_t('gen.scanFrame')),
+          value: _frameOn,
+          onChanged: (v) => setState(() => _frameOn = v),
+        ),
+        if (_frameOn)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: TextField(
+              controller: _frameTextController,
+              maxLength: 20,
+              textCapitalization: TextCapitalization.characters,
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                labelText: _t('gen.frameText'),
+                hintText: _t('gen.scanMeText'),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
         Wrap(
           spacing: 8,
           children: [

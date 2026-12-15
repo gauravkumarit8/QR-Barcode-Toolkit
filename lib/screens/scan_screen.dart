@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show File, Platform;
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +17,7 @@ import '../services/review_prompt.dart';
 import '../services/share_service.dart';
 import '../services/history_service.dart';
 import '../utils/contact_card.dart';
+import '../utils/image_invert.dart';
 import '../utils/csv_builder.dart';
 import '../utils/scan_content.dart';
 import '../utils/scan_notices.dart';
@@ -59,7 +61,17 @@ class _BatchEntry {
 
 class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   final _historyService = HistoryService();
-  final _scannerController = MobileScannerController();
+  // Not final: "light-on-dark" mode needs a controller built with invertImage.
+  MobileScannerController _scannerController = MobileScannerController();
+  bool _invertMode = false;
+
+  // Help card shown when nothing has been read for a while.
+  bool _showHelp = false;
+
+  // Tap-to-focus ring, shown where the user last tapped.
+  Offset? _focusPoint;
+  Timer? _focusTimer;
+  int _pointersDown = 0;
 
   bool _permissionGranted = false;
   bool _permissionPermanentlyDenied = false;
@@ -116,6 +128,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     widget.isActive.removeListener(_onTabActiveChanged);
     widget.sharedImage?.removeListener(_onSharedImage);
     _decideTimer?.cancel();
+    _focusTimer?.cancel();
     _cancelIdleTimers();
     _scannerController.dispose();
     super.dispose();
@@ -229,10 +242,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         return;
       }
       _shownIdleHint = true;
-      _snack(
-        _t('scan.troubleHint'),
-        seconds: 6,
-      );
+      setState(() => _showHelp = true);
     });
     _startAutoZoom();
   }
@@ -253,6 +263,41 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       }
       if (_batchMode || _zoomScale >= _maxAutoZoom) return;
       _setZoom((_zoomScale + _autoZoomStep).clamp(0.0, _maxAutoZoom).toDouble());
+    });
+  }
+
+  void _toggleTorch() {
+    unawaited(_scannerController.toggleTorch().catchError((_) {}));
+    setState(() => _torchOn = !_torchOn);
+  }
+
+  /// Light-on-dark mode (Android): the camera image is inverted before it is
+  /// read, so white-on-black codes work. It needs a new controller, because the
+  /// setting is fixed when a controller is created.
+  Future<void> _toggleInvertMode() async {
+    final old = _scannerController;
+    try {
+      await old.stop();
+    } catch (_) {
+      // Already stopped.
+    }
+    if (!mounted) return;
+    setState(() {
+      _invertMode = !_invertMode;
+      _scannerController = MobileScannerController(invertImage: _invertMode);
+      _torchOn = false;
+      _zoomScale = 0.0;
+      _showHelp = false;
+    });
+    // The old preview is replaced on this frame; release its camera after.
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(old.dispose()));
+  }
+
+  void _showFocusRing(Offset position) {
+    _focusTimer?.cancel();
+    setState(() => _focusPoint = position);
+    _focusTimer = Timer(const Duration(milliseconds: 900), () {
+      if (mounted) setState(() => _focusPoint = null);
     });
   }
 
@@ -398,6 +443,25 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       capture = await _scannerController.analyzeImage(path);
     } catch (_) {
       capture = null;
+    }
+    if (!mounted) return;
+
+    bool hasCode(BarcodeCapture? c) =>
+        (c?.barcodes ?? const <Barcode>[]).any((b) => (b.rawValue ?? '').isNotEmpty);
+    if (!hasCode(capture)) {
+      // Nothing readable: the code may be light on a dark background, which
+      // the reader cannot handle. Try again on an inverted copy.
+      final flipped = await ImageInverter.invertedCopy(path);
+      if (flipped != null) {
+        try {
+          capture = await _scannerController.analyzeImage(flipped);
+        } catch (_) {
+          // Keep the first (empty) result.
+        }
+        try {
+          File(flipped).deleteSync();
+        } catch (_) {}
+      }
     }
     if (!mounted) return;
 
@@ -872,7 +936,17 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildCameraArea() {
-    return GestureDetector(
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (e) {
+        _pointersDown++;
+        // One finger: show where the camera is focusing. Two fingers are a
+        // pinch to zoom, not a focus tap.
+        if (_pointersDown == 1) _showFocusRing(e.localPosition);
+      },
+      onPointerUp: (_) => _pointersDown = _pointersDown > 0 ? _pointersDown - 1 : 0,
+      onPointerCancel: (_) => _pointersDown = _pointersDown > 0 ? _pointersDown - 1 : 0,
+      child: GestureDetector(
       onScaleStart: (_) => _pinchStartZoom = _zoomScale,
       onScaleUpdate: (details) {
         // details.scale is relative to the gesture start, so apply it on top
@@ -884,7 +958,36 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          MobileScanner(controller: _scannerController, onDetect: _onDetect),
+          MobileScanner(
+            key: ValueKey(_invertMode),
+            controller: _scannerController,
+            onDetect: _onDetect,
+            tapToFocus: true,
+          ),
+          if (_focusPoint != null)
+            Positioned(
+              left: _focusPoint!.dx - 28,
+              top: _focusPoint!.dy - 28,
+              child: const IgnorePointer(child: _FocusRing()),
+            ),
+          if (_invertMode)
+            Positioned(
+              top: _zoomScale > 0.01 ? 44 : 12,
+              left: 12,
+              child: IgnorePointer(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.black54,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    _t('scan.invertMode'),
+                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                  ),
+                ),
+              ),
+            ),
           IgnorePointer(
             child: Center(
               child: SizedBox(
@@ -927,10 +1030,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                   icon: _torchOn ? Icons.flash_on : Icons.flash_off,
                   tooltip: _t('scan.flashlight'),
                   active: _torchOn,
-                  onPressed: () {
-                    unawaited(_scannerController.toggleTorch().catchError((_) {}));
-                    setState(() => _torchOn = !_torchOn);
-                  },
+                  onPressed: _toggleTorch,
                 ),
                 _CamButton(
                   icon: Icons.cameraswitch_outlined,
@@ -938,6 +1038,13 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                   onPressed: () =>
                       unawaited(_scannerController.switchCamera().catchError((_) {})),
                 ),
+                if (Platform.isAndroid)
+                  _CamButton(
+                    icon: Icons.contrast,
+                    tooltip: _t('scan.invertMode'),
+                    active: _invertMode,
+                    onPressed: _toggleInvertMode,
+                  ),
                 _CamButton(
                   icon: Icons.photo_library_outlined,
                   tooltip: _t('scan.fromGallery'),
@@ -952,6 +1059,21 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
               ],
             ),
           ),
+          if (_showHelp && _lastScanValue == null && !_batchMode)
+            Positioned(
+              bottom: 44,
+              left: 12,
+              right: 12,
+              child: _ScanHelpCard(
+                message: _t('scan.troubleHint'),
+                flashlightLabel: _t('scan.helpFlashlight'),
+                invertLabel: Platform.isAndroid && !_invertMode ? _t('scan.invertMode') : null,
+                closeTooltip: _t('common.close'),
+                onFlashlight: _torchOn ? null : _toggleTorch,
+                onInvert: _toggleInvertMode,
+                onClose: () => setState(() => _showHelp = false),
+              ),
+            ),
           if (_lastScanValue == null)
             Positioned(
               bottom: 16,
@@ -969,6 +1091,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
             ),
         ],
       ),
+    ),
     );
   }
 }
@@ -1292,6 +1415,96 @@ class _ResultPanel extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown over the camera when nothing has been read for a while: one tap to
+/// turn on the flashlight, and (Android) one tap for light-on-dark codes.
+class _ScanHelpCard extends StatelessWidget {
+  final String message;
+  final String flashlightLabel;
+  final String? invertLabel;
+  final String closeTooltip;
+  final VoidCallback? onFlashlight;
+  final VoidCallback onInvert;
+  final VoidCallback onClose;
+
+  const _ScanHelpCard({
+    required this.message,
+    required this.flashlightLabel,
+    required this.invertLabel,
+    required this.closeTooltip,
+    required this.onFlashlight,
+    required this.onInvert,
+    required this.onClose,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const light = TextStyle(color: Colors.white, fontSize: 13);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 4, 4),
+      decoration: BoxDecoration(
+        color: Colors.black87,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: Padding(padding: const EdgeInsets.only(top: 4), child: Text(message, style: light))),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: closeTooltip,
+                onPressed: onClose,
+                icon: const Icon(Icons.close, color: Colors.white70, size: 18),
+              ),
+            ],
+          ),
+          Wrap(
+            spacing: 4,
+            children: [
+              if (onFlashlight != null)
+                TextButton.icon(
+                  onPressed: onFlashlight,
+                  icon: const Icon(Icons.flash_on, size: 18),
+                  label: Text(flashlightLabel),
+                ),
+              if (invertLabel != null)
+                TextButton.icon(
+                  onPressed: onInvert,
+                  icon: const Icon(Icons.contrast, size: 18),
+                  label: Text(invertLabel!),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The ring that shows where a tap focused the camera.
+class _FocusRing extends StatelessWidget {
+  const _FocusRing();
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 1.4, end: 1.0),
+      duration: const Duration(milliseconds: 250),
+      builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+      child: Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 2),
         ),
       ),
     );

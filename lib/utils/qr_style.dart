@@ -66,15 +66,21 @@ class QrStyleRules {
       contrastRatio(foreground, background) >= minContrast;
 
   /// True when nothing has been changed from plain black on white squares.
+  /// [roundedCorners] is the shape of the three big corner squares, [rounded]
+  /// the shape of the dots, and [framed] a border with text around the code.
   static bool isDefault({
     required int foreground,
     required int background,
     required bool rounded,
     required bool hasLogo,
+    bool roundedCorners = false,
+    bool framed = false,
   }) =>
       foreground == defaultForeground &&
       background == defaultBackground &&
       !rounded &&
+      !roundedCorners &&
+      !framed &&
       !hasLogo;
 
   /// A logo hides part of the code, so it needs the most error correction.

@@ -336,4 +336,10 @@ const Map<String, String> stringsHi = {
   'sheet.skipped': '{count} लाइन QR कोड के लिए बहुत लंबी थीं और छोड़ दी गईं',
   'sheet.creating': 'बना रहे हैं…',
   'gen.urlHelper': 'अगर आप https:// न लिखें तो वह अपने-आप जुड़ जाता है',
+  'scan.helpFlashlight': 'टॉर्च चालू करें',
+  'scan.invertMode': 'गहरे बैकग्राउंड पर हल्के कोड',
+  'gen.roundedCorners': 'गोल कोने',
+  'gen.scanFrame': 'टेक्स्ट वाला फ़्रेम जोड़ें',
+  'gen.frameText': 'फ़्रेम का टेक्स्ट',
+  'gen.scanMeText': 'मुझे स्कैन करें',
 };

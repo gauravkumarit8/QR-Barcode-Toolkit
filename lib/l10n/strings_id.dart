@@ -336,4 +336,10 @@ const Map<String, String> stringsId = {
   'sheet.skipped': '{count} baris terlalu panjang untuk kode QR dan dilewati',
   'sheet.creating': 'Membuat…',
   'gen.urlHelper': 'https:// ditambahkan jika Anda tidak menyertakannya',
+  'scan.helpFlashlight': 'Nyalakan senter',
+  'scan.invertMode': 'Kode terang di latar gelap',
+  'gen.roundedCorners': 'Sudut membulat',
+  'gen.scanFrame': 'Tambah bingkai dengan teks',
+  'gen.frameText': 'Teks bingkai',
+  'gen.scanMeText': 'PINDAI AKU',
 };

@@ -336,4 +336,10 @@ const Map<String, String> stringsPt = {
   'sheet.skipped': '{count} linha(s) eram longas demais para um QR code e foram omitidas',
   'sheet.creating': 'Criando…',
   'gen.urlHelper': 'O https:// é adicionado se você não o incluir',
+  'scan.helpFlashlight': 'Ligar a lanterna',
+  'scan.invertMode': 'Códigos claros em fundo escuro',
+  'gen.roundedCorners': 'Cantos arredondados',
+  'gen.scanFrame': 'Adicionar moldura com texto',
+  'gen.frameText': 'Texto da moldura',
+  'gen.scanMeText': 'ESCANEIE',
 };

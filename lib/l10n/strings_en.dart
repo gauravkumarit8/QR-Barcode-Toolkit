@@ -336,4 +336,10 @@ const Map<String, String> stringsEn = {
   'sheet.skipped': '{count} line(s) were too long for a QR code and were left out',
   'sheet.creating': 'Creating…',
   'gen.urlHelper': 'https:// is added if you leave it out',
+  'scan.helpFlashlight': 'Turn on flashlight',
+  'scan.invertMode': 'Light-on-dark codes',
+  'gen.roundedCorners': 'Rounded corners',
+  'gen.scanFrame': 'Add a frame with text',
+  'gen.frameText': 'Frame text',
+  'gen.scanMeText': 'SCAN ME',
 };

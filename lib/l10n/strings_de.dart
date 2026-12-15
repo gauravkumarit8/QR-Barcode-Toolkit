@@ -336,4 +336,10 @@ const Map<String, String> stringsDe = {
   'sheet.skipped': '{count} Zeile(n) waren zu lang für einen QR-Code und wurden ausgelassen',
   'sheet.creating': 'Wird erstellt…',
   'gen.urlHelper': 'https:// wird ergänzt, wenn du es weglässt',
+  'scan.helpFlashlight': 'Taschenlampe einschalten',
+  'scan.invertMode': 'Helle Codes auf dunklem Grund',
+  'gen.roundedCorners': 'Abgerundete Ecken',
+  'gen.scanFrame': 'Rahmen mit Text hinzufügen',
+  'gen.frameText': 'Rahmentext',
+  'gen.scanMeText': 'SCAN MICH',
 };
