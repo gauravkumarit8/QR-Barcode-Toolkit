@@ -136,7 +136,10 @@ jobs:
       # build-number must increase on every Play upload. The run number is
       # monotonic, so it can never collide with a previous upload.
       - name: Build signed app bundle
-        run: flutter build appbundle --release --build-number=${{ github.run_number }}
+        run: >
+          flutter build appbundle --release --build-number=${{ github.run_number }}
+          --dart-define=WEB_RISK_API_KEY=${{ secrets.WEB_RISK_API_KEY }}
+          --dart-define=ANDROID_CERT_SHA1=${{ secrets.ANDROID_CERT_SHA1 }}
 
       - uses: actions/upload-artifact@v4
         with:
@@ -145,7 +148,10 @@ jobs:
           retention-days: 30
 
       - name: Build signed release APK (for sideload testing)
-        run: flutter build apk --release --build-number=${{ github.run_number }}
+        run: >
+          flutter build apk --release --build-number=${{ github.run_number }}
+          --dart-define=WEB_RISK_API_KEY=${{ secrets.WEB_RISK_API_KEY }}
+          --dart-define=ANDROID_CERT_SHA1=${{ secrets.ANDROID_CERT_SHA1 }}
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4

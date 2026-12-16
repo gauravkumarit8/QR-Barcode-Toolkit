@@ -146,4 +146,50 @@ void main() {
       expect(await service.getAll(), isEmpty);
     });
   });
+
+  group('trim notice', () {
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+      ProService.isPro.value = false;
+      HistoryService.takeTrimmedCount();
+    });
+
+    test('droppedBy counts entries removed to make room', () {
+      final before = [for (var i = 0; i < 3; i++) _item('id$i', 'v$i', i)];
+      final item = _item('new', 'fresh', 10);
+      final after = HistoryService.withAdded(before, item, isPro: false, limit: 3);
+      expect(HistoryService.droppedBy(before, item, after), 1);
+    });
+
+    test('scanning a code already in history drops nothing', () {
+      final before = [for (var i = 0; i < 3; i++) _item('id$i', 'v$i', i)];
+      final item = _item('again', 'v1', 10);
+      final after = HistoryService.withAdded(before, item, isPro: false, limit: 3);
+      expect(HistoryService.droppedBy(before, item, after), 0);
+    });
+
+    test('the app is told once, with the total, after the cap is passed', () async {
+      final service = HistoryService();
+      var pings = 0;
+      void onPing() => pings++;
+      HistoryService.trimmed.addListener(onPing);
+      for (var i = 0; i < HistoryService.freeTierLimit + 2; i++) {
+        await service.add(_item('id$i', 'v$i', i));
+      }
+      HistoryService.trimmed.removeListener(onPing);
+      expect(pings, 2);
+      expect(HistoryService.takeTrimmedCount(), 2);
+      expect(HistoryService.takeTrimmedCount(), 0);
+    });
+
+    test('Pro users are never told, because nothing is dropped', () async {
+      ProService.isPro.value = true;
+      final service = HistoryService();
+      for (var i = 0; i < HistoryService.freeTierLimit + 2; i++) {
+        await service.add(_item('id$i', 'v$i', i));
+      }
+      expect(HistoryService.takeTrimmedCount(), 0);
+      ProService.isPro.value = false;
+    });
+  });
 }

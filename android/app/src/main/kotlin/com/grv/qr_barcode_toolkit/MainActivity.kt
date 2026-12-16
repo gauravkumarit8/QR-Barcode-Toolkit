@@ -13,13 +13,20 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 /**
- * Besides hosting Flutter, this activity does two small Android-only jobs for
+ * Besides hosting Flutter, this activity does a few small Android-only jobs for
  * the Dart side (see lib/services/native_bridge.dart):
+ *  - switches to the Scan tab when the home-screen widget or launcher
+ *    shortcut is tapped while the app is already open;
  *  - saves a scanned Wi-Fi network through Android's own confirmation screen;
  *  - receives an image shared from another app (WhatsApp, Gallery...) so the
  *    app can read a QR code from it.
  */
 class MainActivity : FlutterActivity() {
+    companion object {
+        /** Sent by the home-screen widget and the launcher shortcut. */
+        const val ACTION_OPEN_SCAN = "com.grv.qr_barcode_toolkit.OPEN_SCAN"
+    }
+
     private var channel: MethodChannel? = null
     private var sharedImagePath: String? = null
 
@@ -32,6 +39,7 @@ class MainActivity : FlutterActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (handleShare(intent)) channel?.invokeMethod("sharedImage", null)
+        if (intent.action == ACTION_OPEN_SCAN) channel?.invokeMethod("openScan", null)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

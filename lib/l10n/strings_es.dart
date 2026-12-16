@@ -358,4 +358,12 @@ const Map<String, String> stringsEs = {
   'settings.onlineCheckConfirmBody': 'Antes de abrir un enlace, la app enviará la dirección de su sitio web (sin nada después de ? o #) al servicio Web Risk de Google para saber si es un sitio inseguro conocido. Google puede ver tu dirección IP, como en cualquier petición web. No se envía nada más y puedes desactivarlo cuando quieras.',
   'settings.onlineCheckConfirmYes': 'Activar',
   'gen.hint2d': 'Cualquier texto. Un texto más corto da un código más grande y fácil de escanear.',
+  'gen.typeEvent': 'Evento',
+  'gen.eventTitle': 'Título del evento',
+  'gen.eventAllDay': 'Evento de todo el día',
+  'gen.eventStarts': 'Empieza',
+  'gen.eventEnds': 'Termina',
+  'gen.eventLocationOptional': 'Lugar (opcional)',
+  'gen.eventDescriptionOptional': 'Descripción (opcional)',
+  'gen.errEventEnd': 'El final debe ser posterior al inicio',
 };

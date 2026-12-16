@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon to get "Scan". The action tells MainActivity to
+     switch to the Scan tab if the app is already open. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="scan"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_scan"
+        android:shortcutShortLabel="@string/shortcut_scan_short"
+        android:shortcutLongLabel="@string/shortcut_scan_long">
+        <intent
+            android:action="com.grv.qr_barcode_toolkit.OPEN_SCAN"
+            android:targetClass="com.grv.qr_barcode_toolkit.MainActivity"
+            android:targetPackage="com.grv.qr_barcode_toolkit" />
+    </shortcut>
+</shortcuts>

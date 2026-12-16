@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_scan_short">Pindai</string>
+    <string name="shortcut_scan_long">Pindai kode QR</string>
+    <string name="widget_scan_label">Pindai QR</string>
+    <string name="widget_scan_description">Satu ketukan untuk membuka pemindai</string>
+</resources>

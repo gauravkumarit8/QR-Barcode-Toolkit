@@ -358,4 +358,12 @@ const Map<String, String> stringsHi = {
   'settings.onlineCheckConfirmBody': 'लिंक खोलने से पहले ऐप उसकी वेबसाइट का पता (? या # के बाद का कुछ नहीं) Google की Web Risk सेवा को भेजेगा, ताकि पता चले कि वह ज्ञात असुरक्षित साइट है या नहीं। किसी भी वेब अनुरोध की तरह Google आपका IP पता देख सकता है। इसके अलावा कुछ नहीं भेजा जाता, और आप इसे कभी भी बंद कर सकते हैं।',
   'settings.onlineCheckConfirmYes': 'चालू करें',
   'gen.hint2d': 'कोई भी टेक्स्ट। छोटा टेक्स्ट कोड को बड़ा और स्कैन करने में आसान बनाता है।',
+  'gen.typeEvent': 'इवेंट',
+  'gen.eventTitle': 'इवेंट का शीर्षक',
+  'gen.eventAllDay': 'पूरे दिन का इवेंट',
+  'gen.eventStarts': 'शुरू',
+  'gen.eventEnds': 'खत्म',
+  'gen.eventLocationOptional': 'जगह (वैकल्पिक)',
+  'gen.eventDescriptionOptional': 'विवरण (वैकल्पिक)',
+  'gen.errEventEnd': 'समाप्ति शुरुआत के बाद होनी चाहिए',
 };

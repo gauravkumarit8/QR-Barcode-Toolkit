@@ -15,6 +15,7 @@ import '../main.dart'
 import '../models/history_item.dart';
 import '../services/ad_service.dart';
 import '../services/history_service.dart';
+import '../services/online_link_check.dart';
 import '../services/error_log.dart';
 import '../services/pro_service.dart';
 import '../services/purchase_service.dart';
@@ -209,6 +210,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     },
                   ),
                 ),
+                // Only shown in builds that include a Web Risk key.
+                if (OnlineLinkCheck.isConfigured)
+                  ValueListenableBuilder<bool>(
+                    valueListenable: OnlineLinkCheck.enabled,
+                    builder: (context, value, _) => SwitchListTile(
+                      title: Text(s.t('settings.onlineCheck')),
+                      subtitle: Text(s.t('settings.onlineCheckSubtitle')),
+                      value: value,
+                      onChanged: (v) async {
+                        if (v) {
+                          // Say exactly what is sent before the first use.
+                          final agreed = await showDialog<bool>(
+                            context: context,
+                            builder: (dialogContext) => AlertDialog(
+                              title: Text(s.t('settings.onlineCheckConfirmTitle')),
+                              content: Text(s.t('settings.onlineCheckConfirmBody')),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dialogContext, false),
+                                  child: Text(s.t('common.cancel')),
+                                ),
+                                FilledButton(
+                                  onPressed: () => Navigator.pop(dialogContext, true),
+                                  child: Text(s.t('settings.onlineCheckConfirmYes')),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (agreed != true) return;
+                        }
+                        await OnlineLinkCheck.setEnabled(v);
+                      },
+                    ),
+                  ),
                 const Divider(),
                 ListTile(
                   leading: const Icon(Icons.qr_code_scanner),

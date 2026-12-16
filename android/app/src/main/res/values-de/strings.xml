@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_scan_short">Scannen</string>
+    <string name="shortcut_scan_long">QR-Code scannen</string>
+    <string name="widget_scan_label">QR scannen</string>
+    <string name="widget_scan_description">Ein Tipp öffnet den Scanner</string>
+</resources>

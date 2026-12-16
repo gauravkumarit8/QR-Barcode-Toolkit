@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_scan_short">स्कैन</string>
+    <string name="shortcut_scan_long">QR कोड स्कैन करें</string>
+    <string name="widget_scan_label">QR स्कैन</string>
+    <string name="widget_scan_description">एक टैप से स्कैनर खोलें</string>
+</resources>

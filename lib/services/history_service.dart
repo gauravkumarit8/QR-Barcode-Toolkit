@@ -20,6 +20,31 @@ class HistoryService {
   /// even though they stay alive inside the bottom-nav IndexedStack.
   static final ValueNotifier<int> changes = ValueNotifier(0);
 
+  /// Bumped when a save pushed older entries out of a full free history, so
+  /// the app can tell the user instead of dropping them silently. Several
+  /// drops in a short time (batch scanning) are counted together; the app
+  /// reads the total with [takeTrimmedCount].
+  static final ValueNotifier<int> trimmed = ValueNotifier(0);
+  static int _trimmedPending = 0;
+
+  /// How many entries were dropped since the last call, then resets to 0.
+  static int takeTrimmedCount() {
+    final n = _trimmedPending;
+    _trimmedPending = 0;
+    return n;
+  }
+
+  /// How many entries [withAdded] removed to make room: the list that would
+  /// exist with no cap (a repeat of an existing code replaces it, so it does
+  /// not count as growth) minus what is left.
+  @visibleForTesting
+  static int droppedBy(List<HistoryItem> before, HistoryItem item, List<HistoryItem> after) {
+    final replaces = before.any((i) => i.type == item.type && i.value == item.value);
+    final uncapped = before.length + (replaces ? 0 : 1);
+    final dropped = uncapped - after.length;
+    return dropped < 0 ? 0 : dropped;
+  }
+
   /// Free tier item cap — Pro removes this limit.
   /// Favorites count toward the cap but are never dropped by it: only
   /// non-favorites are removed (oldest first).
@@ -161,7 +186,13 @@ class HistoryService {
     try {
       await _serialized(() async {
         final items = await _read();
-        await _write(withAdded(items, item, isPro: ProService.isPro.value));
+        final updated = withAdded(items, item, isPro: ProService.isPro.value);
+        await _write(updated);
+        final dropped = droppedBy(items, item, updated);
+        if (dropped > 0) {
+          _trimmedPending += dropped;
+          trimmed.value++;
+        }
         changes.value++;
       });
     } catch (error, stack) {

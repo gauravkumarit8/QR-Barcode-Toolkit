@@ -10,11 +10,16 @@ class NativeBridge {
   /// Called when another app shares an image while this app is already running.
   static void Function()? onSharedImage;
 
+  /// Called when the home-screen widget or launcher shortcut is tapped while
+  /// this app is already running.
+  static void Function()? onOpenScan;
+
   static void init() {
     if (_ready) return;
     _ready = true;
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'sharedImage') onSharedImage?.call();
+      if (call.method == 'openScan') onOpenScan?.call();
       return null;
     });
   }

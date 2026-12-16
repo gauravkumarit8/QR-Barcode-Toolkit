@@ -116,4 +116,22 @@ void main() {
       expect(check('https://a-b-c-d-e.example').level, LinkLevel.caution);
     });
   });
+
+  group('LinkSafety.looksLikePayment', () {
+    bool pay(String url) => LinkSafety.looksLikePayment(Uri.parse(url));
+
+    test('payment, parking and bill links are recognised', () {
+      expect(pay('https://pay.example.com/start'), isTrue);
+      expect(pay('https://example.com/parking/zone-12'), isTrue);
+      expect(pay('https://example.com/checkout?id=3'), isTrue);
+      expect(pay('https://paybyphone.example/'), isTrue);
+      expect(pay('https://example.com/pay-fine'), isTrue);
+    });
+
+    test('ordinary links are not', () {
+      expect(pay('https://example.com/menu?table=4'), isFalse);
+      expect(pay('https://example.com/about'), isFalse);
+      expect(pay('https://finest.example/'), isFalse);
+    });
+  });
 }

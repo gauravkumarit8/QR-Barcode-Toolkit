@@ -358,4 +358,12 @@ const Map<String, String> stringsId = {
   'settings.onlineCheckConfirmBody': 'Sebelum Anda membuka tautan, aplikasi akan mengirim alamat situsnya (tanpa apa pun setelah ? atau #) ke layanan Web Risk milik Google untuk memeriksa apakah itu situs tidak aman yang dikenal. Google dapat melihat alamat IP Anda, seperti pada setiap permintaan web. Tidak ada data lain yang dikirim, dan Anda dapat menonaktifkannya kapan saja.',
   'settings.onlineCheckConfirmYes': 'Aktifkan',
   'gen.hint2d': 'Teks apa saja. Teks yang lebih pendek menghasilkan kode yang lebih besar dan mudah dipindai.',
+  'gen.typeEvent': 'Acara',
+  'gen.eventTitle': 'Judul acara',
+  'gen.eventAllDay': 'Acara sepanjang hari',
+  'gen.eventStarts': 'Mulai',
+  'gen.eventEnds': 'Selesai',
+  'gen.eventLocationOptional': 'Lokasi (opsional)',
+  'gen.eventDescriptionOptional': 'Deskripsi (opsional)',
+  'gen.errEventEnd': 'Waktu selesai harus setelah waktu mulai',
 };

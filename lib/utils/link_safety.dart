@@ -134,6 +134,20 @@ class LinkSafety {
     return r.isEmpty ? null : r.first;
   }
 
+  /// True when the link looks like it belongs to a payment, parking or bill
+  /// page. This is only a hint to show the "check the sticker" tip, never a
+  /// judgement that the link is bad. Words are matched as whole words (or as
+  /// the start of a word for "pay" and "park"), so ordinary links rarely match.
+  static bool looksLikePayment(Uri uri) {
+    final text = '${uri.host} ${uri.path} ${uri.query}'.toLowerCase();
+    final words = text.split(RegExp(r'[^a-z]+')).where((w) => w.isNotEmpty);
+    const exact = {
+      'checkout', 'invoice', 'bill', 'fine', 'penalty', 'toll', 'donate',
+      'ticket', 'fee', 'charge', 'topup', 'wallet',
+    };
+    return words.any((w) => w.startsWith('pay') || w.startsWith('park') || exact.contains(w));
+  }
+
   /// Everything after the host (path, query, fragment), shown small under the
   /// host so the part that identifies the site is what the user reads first.
   static String restOf(Uri uri) {

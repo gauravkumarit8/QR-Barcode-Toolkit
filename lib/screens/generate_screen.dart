@@ -16,6 +16,7 @@ import '../services/share_service.dart';
 import '../services/history_service.dart';
 import '../services/pro_service.dart';
 import '../utils/code_payloads.dart';
+import '../utils/event_payload.dart';
 import '../utils/pdf_sheets.dart';
 import '../utils/pix_payload.dart';
 import '../utils/sepa_payload.dart';
@@ -26,7 +27,7 @@ import '../utils/svg_export.dart';
 import '../utils/upi_link.dart';
 import '../widgets/pro_gate.dart';
 
-enum _GenType { text, url, wifi, phone, upi, pix, sepa, email, sms, whatsapp, location, contact, barcode }
+enum _GenType { text, url, wifi, phone, upi, pix, sepa, email, sms, whatsapp, location, contact, event, barcode }
 
 enum _WifiEncryption { wpa, wep, none }
 
@@ -84,6 +85,20 @@ class _GenerateScreenState extends State<GenerateScreen> {
   final _contactEmailController = TextEditingController();
   final _contactOrgController = TextEditingController();
   final _contactWebsiteController = TextEditingController();
+
+  // Event (calendar) code. The start is the next full hour and the event
+  // lasts an hour until the person changes it.
+  final _eventTitleController = TextEditingController();
+  final _eventLocationController = TextEditingController();
+  final _eventDescriptionController = TextEditingController();
+  bool _eventAllDay = false;
+  DateTime _eventStart = _nextFullHour();
+  DateTime _eventEnd = _nextFullHour().add(const Duration(hours: 1));
+
+  static DateTime _nextFullHour() {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day, now.hour + 1);
+  }
 
   _WifiEncryption _wifiEncryption = _WifiEncryption.wpa;
   bool _wifiHidden = false;
@@ -143,6 +158,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
     _contactEmailController.dispose();
     _contactOrgController.dispose();
     _contactWebsiteController.dispose();
+    _eventTitleController.dispose();
+    _eventLocationController.dispose();
+    _eventDescriptionController.dispose();
     super.dispose();
   }
 
@@ -243,6 +261,15 @@ class _GenerateScreenState extends State<GenerateScreen> {
           email: _contactEmailController.text,
           organization: _contactOrgController.text,
           website: _contactWebsiteController.text,
+        );
+      case _GenType.event:
+        return EventPayload.build(
+          title: _eventTitleController.text,
+          start: _eventStart,
+          end: _eventEnd,
+          allDay: _eventAllDay,
+          location: _eventLocationController.text,
+          description: _eventDescriptionController.text,
         );
       case _GenType.barcode:
         return _barcodeValueController.text;
@@ -1363,6 +1390,8 @@ class _GenerateScreenState extends State<GenerateScreen> {
             ),
           ],
         );
+      case _GenType.event:
+        return _buildEventForm();
       case _GenType.barcode:
         return Column(
           children: [
@@ -1405,6 +1434,155 @@ class _GenerateScreenState extends State<GenerateScreen> {
     }
   }
 
+  // ------------------------------------------------------------ event form
+
+  Future<void> _pickEventDate(bool isStart) async {
+    final current = isStart ? _eventStart : _eventEnd;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !mounted) return;
+    _applyEventTime(
+      isStart,
+      DateTime(picked.year, picked.month, picked.day, current.hour, current.minute),
+    );
+  }
+
+  Future<void> _pickEventTime(bool isStart) async {
+    final current = isStart ? _eventStart : _eventEnd;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(current),
+    );
+    if (picked == null || !mounted) return;
+    _applyEventTime(
+      isStart,
+      DateTime(current.year, current.month, current.day, picked.hour, picked.minute),
+    );
+  }
+
+  /// Changing the start moves the end with it, so the event keeps its length
+  /// (an hour, or the same number of days for an all-day event).
+  void _applyEventTime(bool isStart, DateTime value) {
+    setState(() {
+      if (!isStart) {
+        _eventEnd = value;
+        return;
+      }
+      if (_eventAllDay) {
+        final startDay = DateTime(_eventStart.year, _eventStart.month, _eventStart.day);
+        final endDay = DateTime(_eventEnd.year, _eventEnd.month, _eventEnd.day);
+        final days = (endDay.difference(startDay).inHours / 24).round();
+        _eventEnd = DateTime(value.year, value.month, value.day + (days < 0 ? 0 : days),
+            _eventEnd.hour, _eventEnd.minute);
+      } else {
+        final length = _eventEnd.difference(_eventStart);
+        _eventEnd = value.add(length > Duration.zero ? length : const Duration(hours: 1));
+      }
+      _eventStart = value;
+    });
+  }
+
+  Widget _buildEventForm() {
+    final loc = MaterialLocalizations.of(context);
+    final use24 = MediaQuery.alwaysUse24HourFormatOf(context);
+    String dateText(DateTime d) => loc.formatMediumDate(d);
+    String timeText(DateTime d) =>
+        loc.formatTimeOfDay(TimeOfDay.fromDateTime(d), alwaysUse24HourFormat: use24);
+    final endProblem = EventPayload.endError(
+      start: _eventStart,
+      end: _eventEnd,
+      allDay: _eventAllDay,
+    );
+
+    Widget when(String label, DateTime value, bool isStart) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _pickEventDate(isStart),
+                    icon: const Icon(Icons.calendar_today_outlined, size: 18),
+                    label: Text(dateText(value), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
+                ),
+                if (!_eventAllDay) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _pickEventTime(isStart),
+                      icon: const Icon(Icons.schedule, size: 18),
+                      label: Text(timeText(value), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: _eventTitleController,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            border: const OutlineInputBorder(),
+            labelText: _t('gen.eventTitle'),
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(_t('gen.eventAllDay')),
+          value: _eventAllDay,
+          onChanged: (v) => setState(() => _eventAllDay = v),
+        ),
+        when(_t('gen.eventStarts'), _eventStart, true),
+        const SizedBox(height: 12),
+        when(_t('gen.eventEnds'), _eventEnd, false),
+        if (endProblem != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              _t(endProblem),
+              style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
+            ),
+          ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _eventLocationController,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(
+            border: const OutlineInputBorder(),
+            labelText: _t('gen.eventLocationOptional'),
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _eventDescriptionController,
+          textCapitalization: TextCapitalization.sentences,
+          keyboardType: TextInputType.multiline,
+          minLines: 1,
+          maxLines: 3,
+          decoration: InputDecoration(
+            border: const OutlineInputBorder(),
+            labelText: _t('gen.eventDescriptionOptional'),
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+      ],
+    );
+  }
+
   String _labelFor(_GenType type) {
     switch (type) {
       case _GenType.text:
@@ -1431,6 +1609,8 @@ class _GenerateScreenState extends State<GenerateScreen> {
         return _t('gen.typeLocation');
       case _GenType.contact:
         return _t('gen.typeContact');
+      case _GenType.event:
+        return _t('gen.typeEvent');
       case _GenType.barcode:
         return _t('gen.typeBarcode');
     }
