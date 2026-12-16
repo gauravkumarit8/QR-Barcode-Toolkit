@@ -18,6 +18,7 @@ import '../services/share_service.dart';
 import '../services/history_service.dart';
 import '../utils/contact_card.dart';
 import '../utils/image_invert.dart';
+import '../utils/product_lookup.dart';
 import '../utils/csv_builder.dart';
 import '../utils/scan_content.dart';
 import '../utils/scan_notices.dart';
@@ -749,6 +750,19 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     await NativeBridge.openWifiSettings();
   }
 
+  /// Smaller extra buttons under the main one. For a retail barcode: the
+  /// book page (when it is an ISBN) and the food facts page. Both open in the
+  /// browser, so nothing is sent from the app.
+  List<_Action> _extraActions(ScanContent c) {
+    if (c.kind != ScanKind.product) return const [];
+    final book = ProductLookup.bookPage(c.raw);
+    final food = ProductLookup.foodPage(c.raw);
+    return [
+      if (book != null) _Action(_t('scan.bookDetails'), Icons.menu_book_outlined, () => _launch(book)),
+      if (food != null) _Action(_t('scan.foodFacts'), Icons.restaurant_outlined, () => _launch(food)),
+    ];
+  }
+
   _Action? _primaryAction(ScanContent c) {
     switch (c.kind) {
       case ScanKind.url:
@@ -884,6 +898,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                 headline:
                     '${_formatName(_lastScanFormat ?? BarcodeFormat.unknown)} · ${_kindTitle(content.kind)}',
                 primary: _primaryAction(content),
+                extras: _extraActions(content),
                 savedToHistory: _savedToHistory,
                 onCopy: () => _copyText(content.raw, _t('scan.copied')),
                 onShare: () => ShareService.text(content.raw),
@@ -990,10 +1005,18 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
             ),
           IgnorePointer(
             child: Center(
-              child: SizedBox(
-                width: 240,
-                height: 240,
-                child: CustomPaint(painter: _ScanFramePainter()),
+              // About 60% of the shorter side, so the frame suits small
+              // phones, tall phones and tablets alike.
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final side =
+                      (constraints.biggest.shortestSide * 0.6).clamp(170.0, 300.0).toDouble();
+                  return SizedBox(
+                    width: side,
+                    height: side,
+                    child: CustomPaint(painter: _ScanFramePainter()),
+                  );
+                },
               ),
             ),
           ),
@@ -1080,12 +1103,24 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
               left: 0,
               right: 0,
               child: IgnorePointer(
-                child: Text(
-                  _batchMode
-                      ? _t('scan.batchHint')
-                      : _t('scan.pointAt'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 15),
+                // A dark pill keeps the hint readable over any camera image
+                // (white text alone vanishes on a bright scene).
+                child: Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 24),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.black54,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Text(
+                      _batchMode
+                          ? _t('scan.batchHint')
+                          : _t('scan.pointAt'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white, fontSize: 15),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1226,6 +1261,7 @@ class _ResultPanel extends StatelessWidget {
   final ScanContent content;
   final String headline;
   final _Action? primary;
+  final List<_Action> extras;
   final bool savedToHistory;
   final VoidCallback onCopy;
   final VoidCallback onShare;
@@ -1236,12 +1272,18 @@ class _ResultPanel extends StatelessWidget {
     required this.content,
     required this.headline,
     required this.primary,
+    this.extras = const [],
     required this.savedToHistory,
     required this.onCopy,
     required this.onShare,
     required this.onSave,
     required this.onDismiss,
   });
+
+  String _spokenSummary() {
+    final host = content.kind == ScanKind.url ? content.uri?.host : null;
+    return (host == null || host.isEmpty) ? headline : '$headline. $host';
+  }
 
   Widget _body(BuildContext context) {
     final wifi = content.wifi;
@@ -1350,11 +1392,20 @@ class _ResultPanel extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    headline,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
+                  // A live region: a screen reader announces it as soon as a
+                  // code is found, so a blind user hears what was scanned.
+                  // Only the kind (and a link's site name) is spoken, never
+                  // the full text, so a Wi-Fi password is not read aloud.
+                  child: Semantics(
+                    liveRegion: true,
+                    excludeSemantics: true,
+                    label: _spokenSummary(),
+                    child: Text(
+                      headline,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                    ),
                   ),
                 ),
                 IconButton(
@@ -1387,6 +1438,12 @@ class _ResultPanel extends StatelessWidget {
                     onPressed: primary!.onTap,
                     icon: Icon(primary!.icon),
                     label: Text(primary!.label),
+                  ),
+                for (final extra in extras)
+                  OutlinedButton.icon(
+                    onPressed: extra.onTap,
+                    icon: Icon(extra.icon),
+                    label: Text(extra.label),
                   ),
                 OutlinedButton.icon(
                   onPressed: onCopy,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/app_strings.dart';
@@ -8,11 +10,14 @@ import 'screens/settings_screen.dart';
 import 'services/ad_pacing.dart';
 import 'services/ad_service.dart';
 import 'services/error_log.dart';
+import 'services/history_backup_share.dart';
+import 'services/history_service.dart';
 import 'services/pro_service.dart';
 import 'services/purchase_service.dart';
 import 'services/rewarded_ad_service.dart';
 import 'services/settings_service.dart';
 import 'services/native_bridge.dart';
+import 'services/online_link_check.dart';
 import 'widgets/banner_ad_widget.dart';
 import 'widgets/scam_tips_sheet.dart';
 
@@ -54,6 +59,7 @@ void main() async {
   soundFeedbackNotifier.value = await settings.getSoundFeedback();
   languageNotifier.value = await settings.getLanguageCode();
   await ProService.load();
+  await OnlineLinkCheck.load();
   await AdPacing.loadAndCountLaunch();
   PurchaseService.init();
   runApp(const QrBarcodeToolkitApp());
@@ -123,6 +129,9 @@ class _RootShellState extends State<RootShell> {
   // Path of an image shared from another app; ScanScreen decodes it and clears it.
   final ValueNotifier<String?> _sharedImage = ValueNotifier(null);
 
+  // Tells the user when a full free history pushed older items out.
+  Timer? _trimTimer;
+
   late final List<Widget> _screens = [
     ScanScreen(isActive: _scanActive, sharedImage: _sharedImage),
     GenerateScreen(regeneratePrefill: _regeneratePrefill),
@@ -135,12 +144,50 @@ class _RootShellState extends State<RootShell> {
     ),
   ];
 
+  /// The home-screen widget or launcher shortcut was tapped while the app was
+  /// already open: go back to the Scan tab (closing Settings if it is open).
+  void _openScanTab() {
+    if (!mounted) return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    setState(() => _currentIndex = 0);
+    _scanActive.value = true;
+  }
+
   Future<void> _checkSharedImage() async {
     final path = await NativeBridge.takeSharedImage();
     if (path == null || !mounted) return;
     setState(() => _currentIndex = 0);
     _scanActive.value = true;
     _sharedImage.value = path;
+  }
+
+  void _onHistoryTrimmed() {
+    // Wait a moment so a burst of saves (batch scanning) shows one notice.
+    _trimTimer?.cancel();
+    _trimTimer = Timer(const Duration(milliseconds: 1200), _showTrimNotice);
+  }
+
+  void _showTrimNotice() {
+    if (!mounted || HistoryService.takeTrimmedCount() == 0) return;
+    final s = AppStrings.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(s.t('history.trimmed')),
+          duration: const Duration(seconds: 10),
+          action: SnackBarAction(
+            label: s.t('history.backUpShort'),
+            onPressed: () async {
+              try {
+                await shareHistoryBackup();
+              } catch (_) {
+                // Sharing failed or was cancelled: nothing else to do.
+              }
+            },
+          ),
+        ),
+      );
   }
 
   void _onAdsReady() {
@@ -151,8 +198,10 @@ class _RootShellState extends State<RootShell> {
   void initState() {
     super.initState();
     AdService.adsReady.addListener(_onAdsReady);
+    HistoryService.trimmed.addListener(_onHistoryTrimmed);
     NativeBridge.init();
     NativeBridge.onSharedImage = _checkSharedImage;
+    NativeBridge.onOpenScan = _openScanTab;
     // Consent form needs a visible Activity, so start after the first frame.
     // Skipped entirely for Pro users (no ads, so no consent needed).
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -165,8 +214,11 @@ class _RootShellState extends State<RootShell> {
   @override
   void dispose() {
     AdService.adsReady.removeListener(_onAdsReady);
+    HistoryService.trimmed.removeListener(_onHistoryTrimmed);
+    _trimTimer?.cancel();
     _regeneratePrefill.dispose();
     NativeBridge.onSharedImage = null;
+    NativeBridge.onOpenScan = null;
     _sharedImage.dispose();
     _scanActive.dispose();
     super.dispose();
@@ -182,6 +234,7 @@ class _RootShellState extends State<RootShell> {
         actions: [
           IconButton(
             icon: const Icon(Icons.settings_outlined),
+            tooltip: s.t('settings.title'),
             onPressed: () async {
               _scanActive.value = false;
               await Navigator.of(context).push(

@@ -30,7 +30,11 @@ enum _GenType { text, url, wifi, phone, upi, pix, sepa, email, sms, whatsapp, lo
 
 enum _WifiEncryption { wpa, wep, none }
 
-enum _BarcodeFormat { code128, ean13, ean8, upcA, upcE, code39, code93, codabar, itf, itf14 }
+enum _BarcodeFormat {
+  code128, ean13, ean8, upcA, upcE, code39, code93, codabar, itf, itf14,
+  // 2D codes: Data Matrix and Aztec are square, PDF417 is wide.
+  dataMatrix, pdf417, aztec,
+}
 
 class GenerateScreen extends StatefulWidget {
   final ValueNotifier<String?> regeneratePrefill;
@@ -269,6 +273,24 @@ class _GenerateScreenState extends State<GenerateScreen> {
         _BarcodeFormat.codabar => _t('gen.hintCodabar'),
         _BarcodeFormat.itf => _t('gen.hintItf'),
         _BarcodeFormat.itf14 => _t('gen.hintItf14'),
+        _BarcodeFormat.dataMatrix ||
+        _BarcodeFormat.pdf417 ||
+        _BarcodeFormat.aztec =>
+          _t('gen.hint2d'),
+      };
+
+  /// Data Matrix, PDF417 and Aztec: drawn without the human-readable text and
+  /// (except PDF417) in a square.
+  bool get _barcodeIs2d =>
+      _barcodeFormat == _BarcodeFormat.dataMatrix ||
+      _barcodeFormat == _BarcodeFormat.pdf417 ||
+      _barcodeFormat == _BarcodeFormat.aztec;
+
+  /// Preview size: wide for linear codes and PDF417, square for the rest.
+  Size get _barcodeSize => switch (_barcodeFormat) {
+        _BarcodeFormat.dataMatrix || _BarcodeFormat.aztec => const Size(200, 200),
+        _BarcodeFormat.pdf417 => const Size(260, 110),
+        _ => const Size(250, 120),
       };
 
   bool get _hasData => _selected == _GenType.barcode
@@ -286,6 +308,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
         _BarcodeFormat.codabar => Barcode.codabar(),
         _BarcodeFormat.itf => Barcode.itf(),
         _BarcodeFormat.itf14 => Barcode.itf14(),
+        _BarcodeFormat.dataMatrix => Barcode.dataMatrix(),
+        _BarcodeFormat.pdf417 => Barcode.pdf417(),
+        _BarcodeFormat.aztec => Barcode.aztec(),
       };
 
   /// [targetWidth] (in pixels) is for print-quality export: the preview is
@@ -616,7 +641,13 @@ class _GenerateScreenState extends State<GenerateScreen> {
     final String svg;
     try {
       svg = _selected == _GenType.barcode
-          ? SvgExport.linear(_barcode, _barcodeValueController.text)
+          ? (_barcodeIs2d
+              ? SvgExport.matrix(
+                  _barcode,
+                  _barcodeValueController.text,
+                  square: _barcodeFormat != _BarcodeFormat.pdf417,
+                )
+              : SvgExport.linear(_barcode, _barcodeValueController.text))
           : SvgExport.qr(_qrData);
     } on FormatException {
       _snack(_t('gen.tooLong'));
@@ -696,12 +727,12 @@ class _GenerateScreenState extends State<GenerateScreen> {
                         ? BarcodeWidget(
                             barcode: _barcode,
                             data: _barcodeValueController.text,
-                            width: 250,
-                            height: 120,
-                            drawText: true,
+                            width: _barcodeSize.width,
+                            height: _barcodeSize.height,
+                            drawText: !_barcodeIs2d,
                             errorBuilder: (context, error) => SizedBox(
-                              width: 250,
-                              height: 120,
+                              width: _barcodeSize.width,
+                              height: _barcodeSize.height,
                               child: Center(
                                 child: Text(
                                   _t('gen.invalidFormat'),
@@ -1349,6 +1380,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
                 DropdownMenuItem(value: _BarcodeFormat.codabar, child: Text('Codabar')),
                 DropdownMenuItem(value: _BarcodeFormat.itf, child: Text('ITF')),
                 DropdownMenuItem(value: _BarcodeFormat.itf14, child: Text('ITF-14')),
+                DropdownMenuItem(value: _BarcodeFormat.dataMatrix, child: Text('Data Matrix')),
+                DropdownMenuItem(value: _BarcodeFormat.pdf417, child: Text('PDF417')),
+                DropdownMenuItem(value: _BarcodeFormat.aztec, child: Text('Aztec')),
               ],
               onChanged: (v) => setState(() => _barcodeFormat = v ?? _barcodeFormat),
             ),

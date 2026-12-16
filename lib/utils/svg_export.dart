@@ -41,6 +41,13 @@ class SvgExport {
     return _wrap(barcode, data, _barWidth, _barHeight, drawText: textIsSafe);
   }
 
+  /// Data Matrix, Aztec (square) or PDF417 (wide). These have no human-readable
+  /// text, so none is drawn.
+  static String matrix(Barcode barcode, String data, {required bool square}) {
+    return _wrap(barcode, data, square ? _qrSize : _barWidth, square ? _qrSize : _barHeight,
+        drawText: false);
+  }
+
   static String _wrap(
     Barcode barcode,
     String data,
