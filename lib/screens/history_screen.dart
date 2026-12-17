@@ -35,6 +35,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
   bool _favoritesOnly = false;
   DateTime? _bannerHiddenUntil;
 
+  /// Show only items with this label (null: no label filter).
+  String? _tagFilter;
+
   @override
   void initState() {
     super.initState();
@@ -129,10 +132,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
           i.value,
           i.favorite ? 'yes' : 'no',
           i.note,
+          i.tag,
         ],
     ];
     final csv = CsvBuilder.build(
-      const ['date_time', 'source', 'type', 'value', 'favorite', 'note'],
+      const ['date_time', 'source', 'type', 'value', 'favorite', 'note', 'label'],
       rows,
     );
     try {
@@ -167,6 +171,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
             setSheetState(() => current = current.copyWith(note: text));
             _setNote(current.id, text);
           },
+          onEditTag: () async {
+            final tag = await _askTag(context, current.tag);
+            if (tag == null) return;
+            setSheetState(() => current = current.copyWith(tag: tag));
+            _setTag(current.id, tag);
+          },
           onToggleFavorite: () {
             final before = current;
             setSheetState(() => current = before.copyWith(favorite: !before.favorite));
@@ -183,6 +193,29 @@ class _HistoryScreenState extends State<HistoryScreen> {
       if (idx != -1) _items![idx] = _items![idx].copyWith(note: note);
     });
     await _historyService.setNote(id, note);
+  }
+
+  Future<void> _setTag(String id, String tag) async {
+    final clean = HistoryItem.cleanTag(tag);
+    setState(() {
+      final idx = _items?.indexWhere((i) => i.id == id) ?? -1;
+      if (idx != -1) _items![idx] = _items![idx].copyWith(tag: clean);
+    });
+    await _historyService.setTag(id, clean);
+  }
+
+  /// Asks for a label, offering the labels already in use. Returns null if
+  /// cancelled, '' to remove the label.
+  Future<String?> _askTag(BuildContext sheetContext, String current) {
+    final existing = {
+      for (final i in _items ?? const <HistoryItem>[])
+        if (i.tag.isNotEmpty) i.tag,
+    }.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return showDialog<String>(
+      context: sheetContext,
+      builder: (_) => _TagDialog(current: current, existing: existing),
+    );
   }
 
   /// Asks for a short note. Returns null if cancelled, '' to clear the note.
@@ -227,12 +260,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (_favoritesOnly) {
       result = result.where((i) => i.favorite).toList();
     }
+    if (_tagFilter != null) {
+      result = result.where((i) => i.tag == _tagFilter).toList();
+    }
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return result;
     return result
         .where((i) =>
             i.value.toLowerCase().contains(q) ||
             i.note.toLowerCase().contains(q) ||
+            i.tag.toLowerCase().contains(q) ||
             (i.type == 'scan' ? 'scanned' : 'generated').contains(q))
         .toList();
   }
@@ -252,6 +289,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
         ),
       );
     }
+
+    final tags = {
+      for (final i in all)
+        if (i.tag.isNotEmpty) i.tag,
+    }.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    // The last item with a label may have lost it (edited or deleted).
+    if (_tagFilter != null && !tags.contains(_tagFilter)) _tagFilter = null;
 
     final items = _filtered(all);
     final showAds = !ProService.isPro.value && AdPacing.passiveAdsAllowed;
@@ -313,19 +358,46 @@ class _HistoryScreenState extends State<HistoryScreen> {
           padding: const EdgeInsets.fromLTRB(16, 0, 8, 8),
           child: Row(
             children: [
-              ChoiceChip(
-                label: Text(s.t('history.filterAll')),
-                selected: !_favoritesOnly,
-                onSelected: (_) => setState(() => _favoritesOnly = false),
+              // The filter chips scroll sideways, so many labels still fit.
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      ChoiceChip(
+                        label: Text(s.t('history.filterAll')),
+                        selected: !_favoritesOnly && _tagFilter == null,
+                        onSelected: (_) => setState(() {
+                          _favoritesOnly = false;
+                          _tagFilter = null;
+                        }),
+                      ),
+                      const SizedBox(width: 8),
+                      ChoiceChip(
+                        avatar: const Icon(Icons.star, size: 16),
+                        label: Text(s.t('history.filterFavorites')),
+                        selected: _favoritesOnly,
+                        onSelected: (_) => setState(() {
+                          _favoritesOnly = true;
+                          _tagFilter = null;
+                        }),
+                      ),
+                      for (final tag in tags) ...[
+                        const SizedBox(width: 8),
+                        ChoiceChip(
+                          avatar: const Icon(Icons.label_outline, size: 16),
+                          label: Text(tag),
+                          selected: _tagFilter == tag,
+                          onSelected: (_) => setState(() {
+                            _tagFilter = tag;
+                            _favoritesOnly = false;
+                          }),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(width: 8),
-              ChoiceChip(
-                avatar: const Icon(Icons.star, size: 16),
-                label: Text(s.t('history.filterFavorites')),
-                selected: _favoritesOnly,
-                onSelected: (_) => setState(() => _favoritesOnly = true),
-              ),
-              const Spacer(),
               IconButton(
                 icon: const Icon(Icons.ios_share_outlined),
                 tooltip: ProService.isPro.value
@@ -375,9 +447,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         title: Text(item.value,
                             maxLines: 1, overflow: TextOverflow.ellipsis),
                         subtitle: Text(
-                          item.note.isEmpty
-                              ? _formatTimestamp(item.timestamp, s)
-                              : '${_formatTimestamp(item.timestamp, s)} · ${item.note}',
+                          [
+                            _formatTimestamp(item.timestamp, s),
+                            if (item.tag.isNotEmpty) item.tag,
+                            if (item.note.isNotEmpty) item.note,
+                          ].join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -441,6 +515,7 @@ class _DetailSheet extends StatelessWidget {
   final VoidCallback onRegenerate;
   final VoidCallback onToggleFavorite;
   final VoidCallback onEditNote;
+  final VoidCallback onEditTag;
 
   const _DetailSheet({
     required this.item,
@@ -448,6 +523,7 @@ class _DetailSheet extends StatelessWidget {
     required this.onRegenerate,
     required this.onToggleFavorite,
     required this.onEditNote,
+    required this.onEditTag,
   });
 
   bool get _isUrl {
@@ -485,6 +561,17 @@ class _DetailSheet extends StatelessWidget {
               ),
             ],
           ),
+          if (item.tag.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Chip(
+                avatar: const Icon(Icons.label_outline, size: 16),
+                label: Text(item.tag),
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+          ],
           if (item.note.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(item.note, style: Theme.of(context).textTheme.bodyMedium),
@@ -498,6 +585,11 @@ class _DetailSheet extends StatelessWidget {
                 icon: const Icon(Icons.edit_note),
                 label: Text(s.t(item.note.isEmpty ? 'history.addNote' : 'history.editNote')),
                 onPressed: onEditNote,
+              ),
+              TextButton.icon(
+                icon: const Icon(Icons.label_outline),
+                label: Text(s.t(item.tag.isEmpty ? 'history.addLabel' : 'history.editLabel')),
+                onPressed: onEditTag,
               ),
               TextButton.icon(
                 icon: const Icon(Icons.copy_outlined),
@@ -594,3 +686,88 @@ class _LimitBanner extends StatelessWidget {
     );
   }
 }
+
+/// Asks for a label: a text field plus the labels already in use, which can
+/// be tapped to reuse them. Closes with the new label, '' to remove the label,
+/// or null when cancelled.
+class _TagDialog extends StatefulWidget {
+  final String current;
+  final List<String> existing;
+
+  const _TagDialog({required this.current, required this.existing});
+
+  @override
+  State<_TagDialog> createState() => _TagDialogState();
+}
+
+class _TagDialogState extends State<_TagDialog> {
+  late final TextEditingController _controller = TextEditingController(text: widget.current);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return AlertDialog(
+      title: Text(s.t('history.labelTitle')),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              maxLength: HistoryItem.maxTagLength,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                hintText: s.t('history.labelHint'),
+                border: const OutlineInputBorder(),
+              ),
+              onSubmitted: (v) => Navigator.pop(context, HistoryItem.cleanTag(v)),
+            ),
+            if (widget.existing.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(s.t('history.labelSuggestions'), style: Theme.of(context).textTheme.labelMedium),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final tag in widget.existing)
+                    ActionChip(
+                      label: Text(tag),
+                      onPressed: () => setState(() {
+                        _controller.text = tag;
+                        _controller.selection = TextSelection.collapsed(offset: tag.length);
+                      }),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(s.t('common.cancel')),
+        ),
+        if (widget.current.isNotEmpty)
+          TextButton(
+            onPressed: () => Navigator.pop(context, ''),
+            child: Text(s.t('history.labelRemove')),
+          ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, HistoryItem.cleanTag(_controller.text)),
+          child: Text(s.t('common.save')),
+        ),
+      ],
+    );
+  }
+}
+

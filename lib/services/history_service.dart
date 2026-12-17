@@ -122,6 +122,7 @@ class HistoryService {
       toAdd = item.copyWith(
         favorite: list[dup].favorite,
         note: list[dup].note.isNotEmpty ? list[dup].note : item.note,
+        tag: list[dup].tag.isNotEmpty ? list[dup].tag : item.tag,
       );
       list.removeAt(dup);
     }
@@ -222,6 +223,18 @@ class HistoryService {
     });
   }
 
+  Future<void> setTag(String id, String tag) {
+    final clean = HistoryItem.cleanTag(tag);
+    return _serialized(() async {
+      final items = await _read();
+      final updated = [
+        for (final i in items) i.id == id ? i.copyWith(tag: clean) : i,
+      ];
+      await _write(updated);
+      changes.value++;
+    });
+  }
+
   /// Adds items from a backup. An item already in the history (same type and
   /// value) is skipped. Oldest first, so the free-tier cap keeps the newest.
   Future<({int added, int duplicates})> restore(List<HistoryItem> incoming) {
@@ -243,6 +256,7 @@ class HistoryService {
             timestamp: item.timestamp,
             favorite: item.favorite,
             note: item.note,
+            tag: item.tag,
           );
         }
         list = withAdded(list, item, isPro: ProService.isPro.value);
