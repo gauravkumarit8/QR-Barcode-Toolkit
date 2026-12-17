@@ -73,6 +73,9 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   Offset? _focusPoint;
   Timer? _focusTimer;
   int _pointersDown = 0;
+  // Set by the zoom bar when it is touched, so that touch does not also draw
+  // the tap-to-focus ring under the slider.
+  bool _zoomBarTouched = false;
 
   bool _permissionGranted = false;
   bool _permissionPermanentlyDenied = false;
@@ -695,14 +698,17 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     }
   }
 
+  /// The scanned value as it should be searched: a UPC-E barcode is written
+  /// out as the 12-digit UPC-A that shops list it under.
+  String _lookupCodeFor(String raw) =>
+      ProductLookup.searchCode(raw, upcE: _lastScanFormat == BarcodeFormat.upcE);
+
   Future<void> _searchOnline() async {
-    final query = Uri.encodeComponent(_lastScanValue!);
-    await _launch(Uri.parse('https://www.google.com/search?q=$query'));
+    await _launch(ProductLookup.webSearch(_lookupCodeFor(_lastScanValue!)));
   }
 
   Future<void> _comparePrices() async {
-    final query = Uri.encodeComponent(_lastScanValue!);
-    await _launch(Uri.parse('https://www.google.com/search?tbm=shop&q=$query'));
+    await _launch(ProductLookup.shoppingSearch(_lookupCodeFor(_lastScanValue!)));
   }
 
   Future<void> _saveValueToHistory(String value) {
@@ -755,11 +761,18 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   /// browser, so nothing is sent from the app.
   List<_Action> _extraActions(ScanContent c) {
     if (c.kind != ScanKind.product) return const [];
+    final code = _lookupCodeFor(c.raw);
     final book = ProductLookup.bookPage(c.raw);
-    final food = ProductLookup.foodPage(c.raw);
+    final food = ProductLookup.foodPage(code);
+    // The Amazon site for the phone's region, when there is one.
+    final country = WidgetsBinding.instance.platformDispatcher.locale.countryCode;
+    final amazon = ProductLookup.amazonSearch(code, country);
+    final amazonDomain = ProductLookup.amazonDomain(country);
     return [
       if (book != null) _Action(_t('scan.bookDetails'), Icons.menu_book_outlined, () => _launch(book)),
       if (food != null) _Action(_t('scan.foodFacts'), Icons.restaurant_outlined, () => _launch(food)),
+      if (amazon != null && amazonDomain != null)
+        _Action('A${amazonDomain.substring(1)}', Icons.shopping_cart_outlined, () => _launch(amazon)),
     ];
   }
 
@@ -957,7 +970,11 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         _pointersDown++;
         // One finger: show where the camera is focusing. Two fingers are a
         // pinch to zoom, not a focus tap.
-        if (_pointersDown == 1) _showFocusRing(e.localPosition);
+        if (_zoomBarTouched) {
+          _zoomBarTouched = false;
+        } else if (_pointersDown == 1) {
+          _showFocusRing(e.localPosition);
+        }
       },
       onPointerUp: (_) => _pointersDown = _pointersDown > 0 ? _pointersDown - 1 : 0,
       onPointerCancel: (_) => _pointersDown = _pointersDown > 0 ? _pointersDown - 1 : 0,
@@ -1097,6 +1114,32 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                 onClose: () => setState(() => _showHelp = false),
               ),
             ),
+          // A visible zoom control for people who do not find the pinch. It
+          // sits just above the hint and is hidden while the help card or a
+          // result is showing.
+          if (_lastScanValue == null && !_showHelp)
+            Positioned(
+              bottom: 56,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Listener(
+                  // A child's pointer handler runs before the camera area's
+                  // own, so this flag is set in time (see _zoomBarTouched).
+                  onPointerDown: (_) => _zoomBarTouched = true,
+                  child: _ZoomBar(
+                    value: _zoomScale,
+                    label: _t('scan.zoom'),
+                    zoomInTooltip: _t('scan.zoomIn'),
+                    zoomOutTooltip: _t('scan.zoomOut'),
+                    onChanged: (v) {
+                      _autoZoomTimer?.cancel(); // a manual change overrides the auto-nudge
+                      _setZoom(v);
+                    },
+                  ),
+                ),
+              ),
+            ),
           if (_lastScanValue == null)
             Positioned(
               bottom: 16,
@@ -1127,6 +1170,70 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         ],
       ),
     ),
+    );
+  }
+}
+
+/// Zoom out, a slider and zoom in, on a dark pill so it stays readable over
+/// any camera image. [value] runs from 0 (no zoom) to 1 (the most).
+class _ZoomBar extends StatelessWidget {
+  final double value;
+  final String label;
+  final String zoomInTooltip;
+  final String zoomOutTooltip;
+  final ValueChanged<double> onChanged;
+
+  const _ZoomBar({
+    required this.value,
+    required this.label,
+    required this.zoomInTooltip,
+    required this.zoomOutTooltip,
+    required this.onChanged,
+  });
+
+  static String _x(double v) => '${(1 + v * 4).toStringAsFixed(1)}x';
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 280),
+      decoration: BoxDecoration(
+        color: Colors.black54,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            icon: const Icon(Icons.remove, color: Colors.white, size: 20),
+            tooltip: zoomOutTooltip,
+            onPressed: value <= 0 ? null : () => onChanged((value - 0.1).clamp(0.0, 1.0).toDouble()),
+          ),
+          Flexible(
+            child: SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                activeTrackColor: Colors.white,
+                inactiveTrackColor: Colors.white30,
+                thumbColor: Colors.white,
+                overlayColor: Colors.white24,
+              ),
+              child: Semantics(
+                label: label,
+                child: Slider(
+                  value: value.clamp(0.0, 1.0).toDouble(),
+                  onChanged: onChanged,
+                  semanticFormatterCallback: _x,
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.add, color: Colors.white, size: 20),
+            tooltip: zoomInTooltip,
+            onPressed: value >= 1 ? null : () => onChanged((value + 0.1).clamp(0.0, 1.0).toDouble()),
+          ),
+        ],
+      ),
     );
   }
 }
