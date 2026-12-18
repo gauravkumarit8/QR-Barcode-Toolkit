@@ -119,6 +119,14 @@ class _GenerateScreenState extends State<GenerateScreen> {
   void initState() {
     super.initState();
     widget.regeneratePrefill.addListener(_onRegeneratePrefill);
+    // This screen is built the first time it is opened. If that is because
+    // History asked to re-generate a code, the value was set before this
+    // screen existed, so the listener alone would never see it.
+    if (widget.regeneratePrefill.value != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onRegeneratePrefill();
+      });
+    }
   }
 
   @override

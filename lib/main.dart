@@ -52,17 +52,27 @@ void main() async {
     ErrorLog.record(error, stack, source: 'async');
     return false; // keep the default handling as well
   };
+  // Start every startup read at once instead of one after the other (they
+  // all read the same small preferences file), then wait for them together.
   final settings = SettingsService();
-  themeModeNotifier.value = await settings.getThemeMode();
-  autoSaveScansNotifier.value = await settings.getAutoSaveScans();
-  hapticFeedbackNotifier.value = await settings.getHapticFeedback();
-  soundFeedbackNotifier.value = await settings.getSoundFeedback();
-  languageNotifier.value = await settings.getLanguageCode();
-  await ProService.load();
-  await OnlineLinkCheck.load();
-  await AdPacing.loadAndCountLaunch();
+  final theme = settings.getThemeMode();
+  final autoSave = settings.getAutoSaveScans();
+  final haptic = settings.getHapticFeedback();
+  final sound = settings.getSoundFeedback();
+  final language = settings.getLanguageCode();
+  final pro = ProService.load();
+  final pacing = AdPacing.loadAndCountLaunch();
+  themeModeNotifier.value = await theme;
+  autoSaveScansNotifier.value = await autoSave;
+  hapticFeedbackNotifier.value = await haptic;
+  soundFeedbackNotifier.value = await sound;
+  languageNotifier.value = await language;
+  await pro;
+  await pacing;
   PurchaseService.init();
   runApp(const QrBarcodeToolkitApp());
+  // Only needed when a link is opened, so it must not hold up the first frame.
+  unawaited(OnlineLinkCheck.load());
 }
 
 class QrBarcodeToolkitApp extends StatelessWidget {
@@ -131,6 +141,11 @@ class _RootShellState extends State<RootShell> {
 
   // Tells the user when a full free history pushed older items out.
   Timer? _trimTimer;
+
+  // Tabs that have been opened at least once. Generate and History are only
+  // built when first opened, so starting the app does not pay for screens
+  // nobody has looked at yet (Scan is always built: it is the first screen).
+  final Set<int> _openedTabs = {0};
 
   late final List<Widget> _screens = [
     ScanScreen(isActive: _scanActive, sharedImage: _sharedImage),
@@ -205,9 +220,14 @@ class _RootShellState extends State<RootShell> {
     // Consent form needs a visible Activity, so start after the first frame.
     // Skipped entirely for Pro users (no ads, so no consent needed).
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!ProService.isPro.value) AdService.init();
       ScamTipsSheet.showOnce(context);
       _checkSharedImage();
+      // The ads SDK is heavy to start and would compete with the camera for
+      // the phone in the first seconds. Ads are not shown on the first launch
+      // anyway, so they can wait a moment.
+      Future<void>.delayed(const Duration(seconds: 3), () {
+        if (mounted && !ProService.isPro.value) AdService.init();
+      });
     });
   }
 
@@ -228,6 +248,7 @@ class _RootShellState extends State<RootShell> {
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     final titles = [s.t('nav.scan'), s.t('nav.generate'), s.t('nav.history')];
+    _openedTabs.add(_currentIndex);
     return Scaffold(
       appBar: AppBar(
         title: Text(titles[_currentIndex]),
@@ -250,7 +271,10 @@ class _RootShellState extends State<RootShell> {
           Expanded(
             child: IndexedStack(
               index: _currentIndex,
-              children: _screens,
+              children: [
+                for (var i = 0; i < _screens.length; i++)
+                  _openedTabs.contains(i) ? _screens[i] : const SizedBox.shrink(),
+              ],
             ),
           ),
           // No banner on the Scan tab: the camera needs the whole screen and
