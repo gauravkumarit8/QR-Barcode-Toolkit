@@ -17,6 +17,7 @@ import '../services/review_prompt.dart';
 import '../services/share_service.dart';
 import '../services/history_service.dart';
 import '../utils/contact_card.dart';
+import '../utils/batch_quantity.dart';
 import '../utils/image_invert.dart';
 import '../utils/product_lookup.dart';
 import '../utils/csv_builder.dart';
@@ -57,12 +58,19 @@ class _BatchEntry {
   final String value;
   final BarcodeFormat format;
   final DateTime at;
-  const _BatchEntry(this.value, this.format, this.at);
+
+  /// How many of this code there are (for counting stock); see BatchQuantity.
+  int quantity = 1;
+
+  _BatchEntry(this.value, this.format, this.at);
 }
 
 class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   final _historyService = HistoryService();
   // Not final: "light-on-dark" mode needs a controller built with invertImage.
+  // The camera analysis size is left at the scanner library's default
+  // (1920x1080 on Android). Lowering it would speed up weak phones but shrink
+  // the distance at which small 1D barcodes read, so it is not done blindly.
   MobileScannerController _scannerController = MobileScannerController();
   bool _invertMode = false;
 
@@ -560,9 +568,22 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            _t('scan.batchCount', {'count': _batch.length}),
-                            style: Theme.of(sheetContext).textTheme.titleMedium,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _t('scan.batchCount', {'count': _batch.length}),
+                                style: Theme.of(sheetContext).textTheme.titleMedium,
+                              ),
+                              // Shown only once some code has a quantity above one.
+                              if (BatchQuantity.total(_batch.map((b) => b.quantity)) != _batch.length)
+                                Text(
+                                  _t('scan.batchTotal', {
+                                    'total': BatchQuantity.total(_batch.map((b) => b.quantity)),
+                                  }),
+                                  style: Theme.of(sheetContext).textTheme.bodySmall,
+                                ),
+                            ],
                           ),
                         ),
                         IconButton(
@@ -586,8 +607,48 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          subtitle: Text(
-                            '${_formatName(e.format)} · ${_kindTitle(ScanContent.parse(e.value).kind)}',
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${_formatName(e.format)} · ${_kindTitle(ScanContent.parse(e.value).kind)}',
+                              ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.remove_circle_outline),
+                                    tooltip: _t('scan.quantityLess'),
+                                    visualDensity: VisualDensity.compact,
+                                    onPressed: e.quantity <= BatchQuantity.min
+                                        ? null
+                                        : () {
+                                            setState(() => e.quantity = BatchQuantity.step(e.quantity, -1));
+                                            setSheetState(() {});
+                                          },
+                                  ),
+                                  ConstrainedBox(
+                                    constraints: const BoxConstraints(minWidth: 28),
+                                    child: Text(
+                                      '${e.quantity}',
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(fontWeight: FontWeight.bold),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.add_circle_outline),
+                                    tooltip: _t('scan.quantityMore'),
+                                    visualDensity: VisualDensity.compact,
+                                    onPressed: e.quantity >= BatchQuantity.max
+                                        ? null
+                                        : () {
+                                            setState(() => e.quantity = BatchQuantity.step(e.quantity, 1));
+                                            setSheetState(() {});
+                                          },
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
                           trailing: IconButton(
                             icon: const Icon(Icons.delete_outline),
@@ -658,9 +719,10 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
           ScanContent.parse(e.value).kind.name,
           _formatName(e.format),
           e.value,
+          '${e.quantity}',
         ],
     ];
-    final csv = CsvBuilder.build(const ['date_time', 'type', 'format', 'value'], rows);
+    final csv = CsvBuilder.build(const ['date_time', 'type', 'format', 'value', 'quantity'], rows);
     try {
       await ExportService.shareCsv(csv, baseName: 'qr-toolkit-batch');
       ReviewPrompt.recordPositiveAction();
@@ -873,7 +935,12 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         return 'Code 93';
       case BarcodeFormat.codabar:
         return 'Codabar';
+      // The scanner library has several names for the interleaved 2 of 5
+      // family; all of them are shown as ITF (ITF-14 is the same bars).
       case BarcodeFormat.itf:
+      case BarcodeFormat.itf14:
+      case BarcodeFormat.itf2of5:
+      case BarcodeFormat.itf2of5WithChecksum:
         return 'ITF';
       case BarcodeFormat.dataMatrix:
         return 'Data Matrix';

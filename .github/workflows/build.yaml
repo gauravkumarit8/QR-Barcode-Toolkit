@@ -53,7 +53,7 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             if flutter build apk --debug 2>&1 | tee build.log; then exit 0; fi
-            if ! grep -qE "429|Too Many Requests|Could not GET|Could not resolve|Connection reset|timed out" build.log; then
+            if ! grep -qE "429|Too Many Requests|Could not GET|Could not resolve|Could not HEAD|Connection reset|timed out" build.log; then
               exit 1
             fi
             echo "Network problem while downloading build dependencies (attempt $attempt of 3). Waiting before retrying..."
@@ -135,11 +135,23 @@ jobs:
 
       # build-number must increase on every Play upload. The run number is
       # monotonic, so it can never collide with a previous upload.
+      # Maven Central sometimes answers 429 (Too Many Requests) to shared CI
+      # machines. Retry only on download/network failures, after a pause; a
+      # real compile or signing error fails straight away.
       - name: Build signed app bundle
-        run: >
-          flutter build appbundle --release --build-number=${{ github.run_number }}
-          --dart-define=WEB_RISK_API_KEY=${{ secrets.WEB_RISK_API_KEY }}
-          --dart-define=ANDROID_CERT_SHA1=${{ secrets.ANDROID_CERT_SHA1 }}
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build appbundle --release --build-number=${{ github.run_number }} \
+                 --dart-define=WEB_RISK_API_KEY=${{ secrets.WEB_RISK_API_KEY }} \
+                 --dart-define=ANDROID_CERT_SHA1=${{ secrets.ANDROID_CERT_SHA1 }} 2>&1 | tee build.log; then exit 0; fi
+            if ! grep -qE "429|Too Many Requests|Could not GET|Could not resolve|Could not HEAD|Connection reset|timed out" build.log; then
+              exit 1
+            fi
+            echo "Network problem while downloading build dependencies (attempt $attempt of 3). Waiting before retrying..."
+            sleep $((attempt * 60))
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:
@@ -148,10 +160,19 @@ jobs:
           retention-days: 30
 
       - name: Build signed release APK (for sideload testing)
-        run: >
-          flutter build apk --release --build-number=${{ github.run_number }}
-          --dart-define=WEB_RISK_API_KEY=${{ secrets.WEB_RISK_API_KEY }}
-          --dart-define=ANDROID_CERT_SHA1=${{ secrets.ANDROID_CERT_SHA1 }}
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build apk --release --build-number=${{ github.run_number }} \
+                 --dart-define=WEB_RISK_API_KEY=${{ secrets.WEB_RISK_API_KEY }} \
+                 --dart-define=ANDROID_CERT_SHA1=${{ secrets.ANDROID_CERT_SHA1 }} 2>&1 | tee build.log; then exit 0; fi
+            if ! grep -qE "429|Too Many Requests|Could not GET|Could not resolve|Could not HEAD|Connection reset|timed out" build.log; then
+              exit 1
+            fi
+            echo "Network problem while downloading build dependencies (attempt $attempt of 3). Waiting before retrying..."
+            sleep $((attempt * 60))
+          done
+          exit 1
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
