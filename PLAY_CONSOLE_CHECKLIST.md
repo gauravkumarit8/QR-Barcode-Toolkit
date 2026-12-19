@@ -91,9 +91,17 @@ limits). Have a native speaker read the Hindi and Portuguese first.
   strictly for closed testing): not yet made — ask if you want one.
 
 ## 8. Privacy policy URL
-https://gauravkumarit8.github.io/qr-barcode-toolkit/privacy-policy.html
-(hosted in the gauravkumarit8.github.io repo, subfolder /qr-barcode-toolkit/ — not this app's own docs/ folder).
-**After changing `docs/privacy-policy.html` in this repo, copy it to that other repo and push, or the live policy will stay out of date** (the policy dated December 17, 2026 describes rewarded and native ads and the optional online link check).
+The app's Settings screen opens **https://grvthakur.bid/qr-barcode-toolkit/privacy-policy.html**
+(the constant `_privacyPolicyUrl` in `lib/screens/settings_screen.dart`). Play needs the
+policy URL in the console to be the **same page**, so enter exactly that address, open it
+on a phone, and confirm it shows the policy dated December 17, 2026.
+
+Older notes in this repo name two other addresses
+(`gauravkumarit8.github.io/qr-barcode-toolkit/...` and, in `docs/HOSTING.md`,
+`gauravkumarit8.github.io/QR-Barcode-Toolkit/...`). Decide which one is the real, live copy.
+**Whichever site serves the policy, copy `docs/privacy-policy.html` (and `docs/index.html`) there
+after every change**, or the live text stays out of date. If the live site is a different repo
+from this one, pushing this repo alone does not update it.
 
 ## 9. Closed testing track setup
 - Create an email list or Google Group of testers (even just your own
