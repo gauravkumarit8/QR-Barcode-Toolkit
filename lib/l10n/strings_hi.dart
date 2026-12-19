@@ -385,4 +385,7 @@ const Map<String, String> stringsHi = {
   'history.labelHint': 'जैसे: काम, दुकान, इवेंट',
   'history.labelRemove': 'लेबल हटाएँ',
   'history.labelSuggestions': 'आपके लेबल',
+  'scan.quantityMore': 'एक और',
+  'scan.quantityLess': 'एक कम',
+  'scan.batchTotal': 'कुल {total} आइटम',
 };

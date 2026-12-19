@@ -385,4 +385,7 @@ const Map<String, String> stringsEn = {
   'history.labelHint': 'For example: Work, Shop, Event',
   'history.labelRemove': 'Remove label',
   'history.labelSuggestions': 'Your labels',
+  'scan.quantityMore': 'One more',
+  'scan.quantityLess': 'One less',
+  'scan.batchTotal': '{total} items in total',
 };

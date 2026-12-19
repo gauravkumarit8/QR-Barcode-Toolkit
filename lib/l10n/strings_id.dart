@@ -385,4 +385,7 @@ const Map<String, String> stringsId = {
   'history.labelHint': 'Contoh: Kerja, Toko, Acara',
   'history.labelRemove': 'Hapus label',
   'history.labelSuggestions': 'Label Anda',
+  'scan.quantityMore': 'Tambah satu',
+  'scan.quantityLess': 'Kurangi satu',
+  'scan.batchTotal': 'Total {total} item',
 };

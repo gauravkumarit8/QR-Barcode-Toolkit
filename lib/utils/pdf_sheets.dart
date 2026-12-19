@@ -36,6 +36,51 @@ class SheetItem {
     }
     return items;
   }
+
+  /// The most codes one series may add (the Pro sheet limit).
+  static const maxSeries = 200;
+
+  /// Lines for a numbered series, ready to put in the sheet's text box: for
+  /// example text "https://example.com/menu?t=#" and caption "Table #" from 1
+  /// to 3 give "Table 1, https://example.com/menu?t=1" and so on.
+  ///
+  /// A "#" in [text] or [caption] becomes the number; without one the number
+  /// is added at the end of [text]. [digits] pads with leading zeros (3 gives
+  /// 007). Returns an empty list when the input is not usable: no text, a
+  /// start above the end, a negative start, or more than [maxSeries] codes.
+  /// A caption the sheet could not read back as a caption (see [parse]) is
+  /// left out, and the code is then printed under its own text.
+  static List<String> series({
+    String caption = '',
+    required String text,
+    required int from,
+    required int to,
+    int digits = 0,
+  }) {
+    final body = text.trim();
+    if (body.isEmpty || from < 0 || to < from || to - from + 1 > maxSeries) {
+      return const [];
+    }
+    final pad = digits.clamp(0, 9).toInt();
+    final lines = <String>[];
+    for (var n = from; n <= to; n++) {
+      final number = n.toString().padLeft(pad, '0');
+      final value = body.contains('#') ? body.replaceAll('#', number) : '$body$number';
+      final label = caption.trim().replaceAll('#', number);
+      lines.add(_captionUsable(label) ? '$label, $value' : value);
+    }
+    return lines;
+  }
+
+  /// A caption works only if [parse] will take the text before the comma as a
+  /// caption: short, and not looking like a link, address or e-mail.
+  static bool _captionUsable(String label) =>
+      label.isNotEmpty &&
+      label.length <= 29 &&
+      !label.contains(',') &&
+      !label.contains('.') &&
+      !label.contains('@') &&
+      !label.contains('://');
 }
 
 /// Builds printable PDFs. The codes are drawn as vector shapes, so they stay

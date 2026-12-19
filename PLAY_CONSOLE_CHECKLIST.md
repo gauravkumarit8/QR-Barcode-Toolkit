@@ -10,8 +10,12 @@ privacy policy is a common rejection reason.
 No login, no account, nothing gated. Select this and skip the rest of that section.
 
 ## 2. Ads
-"Does your app contain ads?" → **Yes**.
-It's a banner ad via AdMob, shown to free-tier users only.
+"Does your app contain ads?" -> **Yes**.
+The free version shows Google AdMob **banner ads, native ads inside the history
+list, and optional rewarded video ads** (watched to use a Pro export once).
+Pro users get no ads and the ad SDK is not started for them.
+Advertising ID declaration: **Yes**, the app uses the advertising ID for
+**Advertising or marketing** (the AdMob SDK adds it).
 
 ## 3. Content rating questionnaire
 Category: **Utility, Productivity, Communication, or Other** (pick "Utility" or
@@ -30,76 +34,51 @@ depending on region.
   who the app is actually for, not who might use it).
 
 ## 5. Data Safety form
-Walk through each category Play asks about:
+Answer from what the app does today. These answers follow Google's own list
+of what the Google Mobile Ads SDK collects automatically (IP address, user
+product interactions, diagnostic information, and device identifiers such as
+the advertising ID) and the app's optional online link check. Re-read Google's
+AdMob "Play data disclosure" page whenever you update the ads plugin, and
+check each answer in the console yourself: you are the one responsible for it.
 
-| Category | Collected? | Shared? | Notes |
+**Data collected and shared** (all with Google, through the ads SDK; collection
+is required for the free version; purposes: Advertising or marketing,
+Analytics, Fraud prevention/security/compliance):
+
+| Play category / type | Collected | Shared | Why |
 |---|---|---|---|
-| Location | No | No | App never requests location permission |
-| Personal info (name, email, etc.) | No | No | No account/login exists |
-| Financial info | No | No | Play Billing handles purchases; app never sees payment details |
-| Photos/videos | No* | No | Camera is used live for scanning only — frames aren't saved or uploaded. Gallery picker only reads a photo the user explicitly chooses, to decode on-device; never stored/transmitted |
-| App activity | **Yes** (device/advertising ID only, via AdMob) | **Yes** (with Google, for ad serving) | Declare this under "App info and performance" / "Device or other IDs" per AdMob's own disclosure requirements |
-| Device or other IDs | **Yes** | **Yes** | Same as above — AdMob SDK |
+| Location > Approximate location | Yes | Yes | IP address, which can give a rough location |
+| App activity > App interactions | Yes | Yes | Ad taps, video views, app launches |
+| App info and performance > Diagnostics | Yes | Yes | SDK performance data |
+| Device or other IDs | Yes | Yes | Advertising ID, app set ID |
 
-Purpose for the "App activity"/"Device IDs" collection: **Advertising or marketing**.
-Is data encrypted in transit? **Yes** (standard for Play Billing + AdMob SDKs).
-Can users request data deletion? **Yes** — say "uninstalling the app removes
-all locally stored data; no account or server-side data exists to delete."
+**Optional feature, declare it too:**
 
-*If Play's questionnaire doesn't have a clean way to say "camera used but
-nothing stored," select "No" for Photos/videos collection and let the
-Camera permission disclosure (declared separately, automatically, from your
-manifest) cover the camera usage itself.
+| Play category / type | Collected | Shared | Notes |
+|---|---|---|---|
+| App activity > Web browsing history | Yes | Yes (Google Web Risk) | Only if the user turns on "Check links online" (off by default). Purpose: Security (fraud prevention) and App functionality. Mark collection as **optional**. Sends only scheme, host and path of a scanned link, not the query or #fragment |
+
+**Not collected (answer No):** personal info, financial info (Play Billing handles
+payment), health and fitness, messages, photos and videos (camera frames and
+chosen photos are decoded on the device and never stored or sent), audio,
+files and docs, calendar, contacts (a scanned contact or event is handed to
+the Contacts or Calendar app, not collected), precise location.
+
+**Security practices:** data is encrypted in transit: **Yes**. Users can
+request deletion: there is no account and no server-side copy of the user's
+data, so say that uninstalling removes everything on the device (and point to
+the privacy policy for Google-held ad data).
+
+**Consistency check before you submit:** the Data safety answers, the privacy
+policy at the URL in section 8, and the in-app text must all say the same
+thing. Do not describe the app as collecting "no data".
 
 ## 6. Store listing copy
+Ready-made listings for all 7 languages are in `store_listing/LISTINGS.md`
+(title, short and full description; lengths already checked against Play's
+limits). Have a native speaker read the Hindi and Portuguese first.
 
-**App name:** QR & Barcode Toolkit
-
-**Short description** (max 80 characters):
-```
-Fast offline QR code & barcode scanner, generator, and history — no account.
-```
-(78 characters)
-
-**Full description** (max 4000 characters) — draft, edit freely:
-```
-QR & Barcode Toolkit is a fast, simple scanner and generator that works
-entirely offline — no account, no login, no data collection beyond
-standard ad serving.
-
-SCAN
-• Instant camera scanning for QR codes and all common barcode formats
-• Scan from your photo gallery instead of the live camera
-• Auto zoom helps catch small or far-away codes
-• Flashlight and camera flip for low light or hard angles
-• Compare prices for scanned product barcodes
-• A quick safety check warns you before opening suspicious links
-
-GENERATE
-• Create QR codes for plain text, URLs, phone numbers, and WiFi networks
-  (scan to join a network automatically)
-• Generate standard barcodes: Code128, EAN-13, UPC-A, Code39, ITF
-• Save as an image or share directly
-
-HISTORY
-• Every scan and generated code saved locally on your device
-• Search your history, mark favorites, or re-generate a past code
-• Nothing leaves your device — no account, no cloud sync, no server
-
-PRIVACY
-• Camera access is used only for live scanning — frames are never saved
-  or uploaded
-• No location tracking, no account required
-• One-time Pro upgrade removes ads and the free history limit — no
-  subscription, no recurring charges
-
-Free with ads. Upgrade to Pro once, anytime, to remove them.
-```
-
-**Category:** Tools (or Productivity)
-
-**Contact email / website:** your real support email (same one used
-elsewhere in the app)
+**Category:** Tools. **Contact email / website:** your real support email.
 
 ## 7. Graphics
 - **App icon**: `store_assets/play_store_icon_512.png` (512×512, generated — ready to upload)
@@ -113,7 +92,8 @@ elsewhere in the app)
 
 ## 8. Privacy policy URL
 https://gauravkumarit8.github.io/qr-barcode-toolkit/privacy-policy.html
-(hosted in the gauravkumarit8.github.io repo, subfolder /qr-barcode-toolkit/ — not this app's own docs/ folder)
+(hosted in the gauravkumarit8.github.io repo, subfolder /qr-barcode-toolkit/ — not this app's own docs/ folder).
+**After changing `docs/privacy-policy.html` in this repo, copy it to that other repo and push, or the live policy will stay out of date** (the policy dated December 17, 2026 describes rewarded and native ads and the optional online link check).
 
 ## 9. Closed testing track setup
 - Create an email list or Google Group of testers (even just your own

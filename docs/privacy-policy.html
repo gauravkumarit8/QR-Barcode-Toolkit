@@ -15,7 +15,7 @@
 <body>
 
 <h1>Privacy Policy — QR &amp; Barcode Toolkit</h1>
-<p class="updated">Last updated: October 7, 2026</p>
+<p class="updated">Last updated: December 17, 2026</p>
 
 <p>
 QR &amp; Barcode Toolkit ("the app") is developed by Gaurav
@@ -26,62 +26,119 @@ not a generic template.
 
 <h2>Summary</h2>
 <p>
-The app works entirely offline for its core features. Scanning, generating,
-and your scan/generate history never leave your device — there is no
-account, no login, and no server we operate that stores your data. The only
-data that leaves your device does so through two third-party services we
-use for advertising and payment, described below.
+Scanning, generating and your history work on your device. There is no
+account and no login, and we do not run a server that stores your data.
+Data leaves your device only in these cases, each explained below:
 </p>
+<ul>
+  <li>Ads shown to free users, served by Google AdMob.</li>
+  <li>The one-time Pro purchase, handled by Google Play Billing.</li>
+  <li>The optional online link check, only if you turn it on in Settings.</li>
+  <li>When you choose to open a link, search, compare prices or share
+      something, which is handed to your browser or another app.</li>
+</ul>
 
-<h2>Camera</h2>
+<h2>Camera and photos</h2>
 <p>
 The app requests camera access only to let you scan QR codes and barcodes.
-Camera frames are processed on-device to detect codes and are never
+Camera frames are processed on your device to find codes and are never
 recorded, stored, or transmitted anywhere, by us or by any third party.
+If you scan from a photo, either by picking it in the app or by sharing it
+to the app from another app, that photo is read on your device to find a
+code. It is not stored or sent anywhere.
 </p>
 
 <h2>What we store locally on your device</h2>
 <p>
 The app saves the following only in local storage on your device (not on
-any server we control), and you can clear it at any time by uninstalling
-the app:
+any server we control). You can delete items in the app, or remove
+everything by uninstalling the app:
 </p>
 <ul>
-  <li>Your scan and generate history (the decoded text/URL and a timestamp)</li>
-  <li>Your preferences (theme, auto-save setting)</li>
-  <li>Whether you've purchased the Pro upgrade</li>
+  <li>Your scan and generate history: the decoded text or link, the time,
+      and any favorite mark, note or label you add</li>
+  <li>Your preferences (theme, auto-save, optional online link check on or off)</li>
+  <li>Whether you have purchased the Pro upgrade</li>
+  <li>Small counters that keep the app polite, such as how often ads were
+      shown and how many online link checks were made today</li>
+  <li>A short error log (the last few errors). It stays on your device and
+      leaves it only if you choose to attach it to a support email and send it</li>
 </ul>
+
+<h2>Backups you create</h2>
+<p>
+The history backup is text that the app builds on your device when you ask
+for it. You send it wherever you choose using Android's share sheet. We do
+not receive it. The same applies to exports (CSV, PDF, PNG, SVG) and to
+codes you share.
+</p>
 
 <h2>Advertising (Google AdMob)</h2>
 <p>
-Free-tier use of the app shows banner ads served by Google AdMob. AdMob may
-collect device identifiers and other data to serve and measure ads,
-governed by
-<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google's Partner Sites policy</a>.
-Where required by your region's law (including the EEA, UK, and
-certain U.S. states), the app shows a consent form before loading any ads,
-using Google's User Messaging Platform. You can review or change your ad
-consent choice at any time from the app's Settings screen under
-"Ad privacy settings".
+Free use of the app shows ads served by Google AdMob: banner ads, ads inside
+lists, and optional rewarded ads. A rewarded ad is shown only if you choose
+to watch one, for example to use a Pro export once. According to Google, the
+Google Mobile Ads SDK automatically collects and shares your device's IP
+address (which may be used to estimate your general location), interactions
+with ads such as taps and video views, diagnostic information, and device
+identifiers such as the Android advertising ID, for advertising, analytics
+and fraud prevention. This data is governed by
+<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google's Partner Sites policy</a>
+and
+<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>.
 </p>
 <p>
-Purchasing the Pro upgrade removes ads entirely, and no AdMob SDK
-initialization or ad request occurs for Pro users.
+Where required by your region's law (including the EEA, UK, and certain U.S.
+states), the app shows a consent form before loading any ads, using Google's
+User Messaging Platform. You can review or change your ad consent choice at
+any time from the app's Settings screen under "Ad privacy settings". You can
+also reset or delete your advertising ID in your Android settings.
+</p>
+<p>
+Purchasing the Pro upgrade removes ads. The app does not start the ad SDK
+for Pro users and makes no ad requests for them.
+</p>
+
+<h2>Optional online link check</h2>
+<p>
+This feature is <strong>off by default</strong>. It appears in Settings only in
+versions of the app that include it, and it works only after you turn it on
+and confirm. When it is on, before you open a web link you scanned, the app
+sends the website address of that link to Google's Web Risk service to see
+whether the site is on Google's lists of known unsafe sites. Only the part
+of the address up to the path is sent: anything after a "?" or "#" and any
+username or password in the address is left out. Google receives your IP
+address, as with any web request. We do not receive or store these checks.
+Google handles them under
+<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>.
+You can turn the feature off at any time in Settings. Without it, the
+link safety check runs entirely on your device.
 </p>
 
 <h2>Purchases (Google Play Billing)</h2>
 <p>
 The one-time Pro purchase is handled entirely by Google Play Billing. We do
-not receive or store your payment details — Google processes the
-transaction and shares only the purchase confirmation with the app, which
-is stored locally on your device as described above.
+not receive or store your payment details. Google processes the transaction
+and shares only the purchase confirmation with the app, which is stored
+locally on your device as described above. There is no subscription.
 </p>
 
-<h2>Links you choose to open</h2>
+<h2>Links, searches and lookups you choose to open</h2>
 <p>
-When you tap "Open" on a scanned link, "Search online", or a support/email
-link in Settings, the app hands that off to your device's browser or mail
-app. We don't track which links you open.
+When you tap "Open" on a scanned link, or use "Search online", "Compare
+prices", an Amazon search, "Book details", "Food facts", a map for a
+location code, or a support/email link, the app hands that off to your
+device's browser or another app. The link or barcode number you chose is
+then sent to that website or app, which handles it under its own privacy
+policy. We do not track which links or lookups you use.
+</p>
+
+<h2>Wi-Fi codes</h2>
+<p>
+If you scan a Wi-Fi code and choose to connect, the network name and
+password are passed to Android's own Wi-Fi dialog on your device. On older
+phones the app may copy the password to the clipboard so you can paste it
+in Wi-Fi settings. The app does not send Wi-Fi details anywhere.
 </p>
 
 <h2>Children</h2>
@@ -95,7 +152,9 @@ rating in our ad network configuration.
 <ul>
   <li>Camera permission can be revoked at any time in your device's system settings — the app will ask again only if you return to the Scan tab.</li>
   <li>Ad consent can be reviewed or withdrawn from the app's Settings → "Ad privacy settings".</li>
-  <li>Uninstalling the app removes all locally stored history and preferences.</li>
+  <li>The optional online link check can be turned off in Settings.</li>
+  <li>You can delete single history items, or clear the history, in the app. Uninstalling the app removes all locally stored history and preferences.</li>
+  <li>Because we keep no account and no server-side copy of your data, there is nothing for us to export or delete on our side. For data handled by Google (ads, Web Risk, Play Billing), use Google's own privacy controls.</li>
 </ul>
 
 <h2>Changes to this policy</h2>
