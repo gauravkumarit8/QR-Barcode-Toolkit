@@ -633,6 +633,10 @@ class _GenerateScreenState extends State<GenerateScreen> {
         qrData: _qrData,
         ssid: _ssidController.text,
         password: showPassword ? _passwordController.text : null,
+        title: _t('pdf.wifiTitle'),
+        networkLabel: _t('pdf.network'),
+        passwordLabel: _t('pdf.password'),
+        hint: _t('pdf.wifiHint'),
       );
       await ExportService.shareBytesFile(
         bytes,

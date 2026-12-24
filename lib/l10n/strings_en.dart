@@ -328,7 +328,7 @@ const Map<String, String> stringsEn = {
   'sheet.intro': 'One code per line. Put a caption before a comma, like "Table 1, https://example.com/menu?t=1". A line without a caption is printed under its own text.',
   'sheet.countNone': 'Free: up to {free} codes per sheet. Pro: up to {limit}.',
   'sheet.count': 'Codes: {count} · Pages: {pages} (free: up to {free}, Pro: up to {limit})',
-  'sheet.captionNote': 'Captions print in English letters only. Captions in other scripts are left out, but the codes still work.',
+  'sheet.captionNote': 'Captions print in any language your phone can display.',
   'sheet.emptyInput': 'Type or paste at least one line first',
   'sheet.limitProUser': 'A sheet holds up to {limit} codes. You have {count}.',
   'sheet.limitPro': 'Sheets of up to {limit} codes (free: {free})',
@@ -388,4 +388,8 @@ const Map<String, String> stringsEn = {
   'scan.quantityMore': 'One more',
   'scan.quantityLess': 'One less',
   'scan.batchTotal': '{total} items in total',
+  'pdf.wifiTitle': 'Scan to join our Wi-Fi',
+  'pdf.network': 'Network',
+  'pdf.password': 'Password',
+  'pdf.wifiHint': 'Open your phone\'s camera and point it at the code.',
 };

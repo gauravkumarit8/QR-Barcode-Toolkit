@@ -328,7 +328,7 @@ const Map<String, String> stringsEs = {
   'sheet.intro': 'Un código por línea. Pon un título antes de una coma, por ejemplo "Mesa 1, https://example.com/menu?t=1". Una línea sin título se imprime con su propio texto debajo.',
   'sheet.countNone': 'Gratis: hasta {free} códigos por hoja. Pro: hasta {limit}.',
   'sheet.count': 'Códigos: {count} · Páginas: {pages} (gratis: hasta {free}, Pro: hasta {limit})',
-  'sheet.captionNote': 'Los títulos se imprimen solo con letras inglesas. Los títulos en otros alfabetos se omiten, pero los códigos funcionan igual.',
+  'sheet.captionNote': 'Los textos se imprimen en cualquier idioma que tu teléfono pueda mostrar.',
   'sheet.emptyInput': 'Escribe o pega al menos una línea',
   'sheet.limitProUser': 'Una hoja admite hasta {limit} códigos. Tienes {count}.',
   'sheet.limitPro': 'Hojas de hasta {limit} códigos (gratis: {free})',
@@ -388,4 +388,8 @@ const Map<String, String> stringsEs = {
   'scan.quantityMore': 'Uno más',
   'scan.quantityLess': 'Uno menos',
   'scan.batchTotal': '{total} artículos en total',
+  'pdf.wifiTitle': 'Escanea para conectarte a nuestro Wi-Fi',
+  'pdf.network': 'Red',
+  'pdf.password': 'Contraseña',
+  'pdf.wifiHint': 'Abre la cámara de tu teléfono y apunta al código.',
 };

@@ -328,7 +328,7 @@ const Map<String, String> stringsDe = {
   'sheet.intro': 'Ein Code pro Zeile. Setze vor ein Komma eine Beschriftung, z. B. "Tisch 1, https://example.com/menu?t=1". Eine Zeile ohne Beschriftung wird mit ihrem eigenen Text darunter gedruckt.',
   'sheet.countNone': 'Kostenlos: bis zu {free} Codes pro Bogen. Pro: bis zu {limit}.',
   'sheet.count': 'Codes: {count} · Seiten: {pages} (kostenlos: bis zu {free}, Pro: bis zu {limit})',
-  'sheet.captionNote': 'Beschriftungen werden nur in lateinischen Buchstaben gedruckt. Beschriftungen in anderen Schriften entfallen, die Codes funktionieren trotzdem.',
+  'sheet.captionNote': 'Beschriftungen werden in jeder Sprache gedruckt, die Ihr Handy anzeigen kann.',
   'sheet.emptyInput': 'Gib mindestens eine Zeile ein oder füge sie ein',
   'sheet.limitProUser': 'Ein Bogen fasst bis zu {limit} Codes. Du hast {count}.',
   'sheet.limitPro': 'Bögen mit bis zu {limit} Codes (kostenlos: {free})',
@@ -388,4 +388,8 @@ const Map<String, String> stringsDe = {
   'scan.quantityMore': 'Eins mehr',
   'scan.quantityLess': 'Eins weniger',
   'scan.batchTotal': 'Insgesamt {total} Stück',
+  'pdf.wifiTitle': 'Scannen und mit unserem WLAN verbinden',
+  'pdf.network': 'Netzwerk',
+  'pdf.password': 'Passwort',
+  'pdf.wifiHint': 'Öffnen Sie die Kamera Ihres Handys und richten Sie sie auf den Code.',
 };

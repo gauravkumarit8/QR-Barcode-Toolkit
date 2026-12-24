@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_barcode_toolkit/utils/pdf_sheets.dart';
+import 'package:qr_barcode_toolkit/utils/pdf_text_image.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('SheetItem.parse', () {
     test('a caption before the first comma', () {
       final items = SheetItem.parse('Table 1, https://example.com/menu?t=1');
@@ -61,6 +64,13 @@ void main() {
         password: 'secret123',
       );
       expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    });
+
+    test('text in other scripts is drawn as a PNG', () async {
+      final image = await TextImage.render('नमस्ते', fontSize: 10, maxWidth: 150);
+      expect(image, isNotNull);
+      expect(image!.png.take(4), [0x89, 0x50, 0x4E, 0x47]);
+      expect(image.width, lessThanOrEqualTo(151));
     });
 
     test('names and passwords in other scripts do not break the sign', () async {

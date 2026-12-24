@@ -328,7 +328,7 @@ const Map<String, String> stringsId = {
   'sheet.intro': 'Satu kode per baris. Taruh keterangan sebelum koma, seperti "Meja 1, https://example.com/menu?t=1". Baris tanpa keterangan dicetak dengan teksnya sendiri di bawah kode.',
   'sheet.countNone': 'Gratis: hingga {free} kode per lembar. Pro: hingga {limit}.',
   'sheet.count': 'Kode: {count} · Halaman: {pages} (gratis: hingga {free}, Pro: hingga {limit})',
-  'sheet.captionNote': 'Keterangan dicetak hanya dengan huruf Latin. Keterangan dalam aksara lain dilewati, tetapi kodenya tetap berfungsi.',
+  'sheet.captionNote': 'Keterangan dicetak dalam bahasa apa pun yang bisa ditampilkan ponsel Anda.',
   'sheet.emptyInput': 'Ketik atau tempel setidaknya satu baris',
   'sheet.limitProUser': 'Satu lembar memuat hingga {limit} kode. Anda memiliki {count}.',
   'sheet.limitPro': 'Lembar hingga {limit} kode (gratis: {free})',
@@ -388,4 +388,8 @@ const Map<String, String> stringsId = {
   'scan.quantityMore': 'Tambah satu',
   'scan.quantityLess': 'Kurangi satu',
   'scan.batchTotal': 'Total {total} item',
+  'pdf.wifiTitle': 'Pindai untuk terhubung ke Wi-Fi kami',
+  'pdf.network': 'Jaringan',
+  'pdf.password': 'Kata sandi',
+  'pdf.wifiHint': 'Buka kamera ponsel Anda dan arahkan ke kode.',
 };

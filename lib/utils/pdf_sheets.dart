@@ -3,6 +3,8 @@ import 'package:barcode/barcode.dart' as bc;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'pdf_text_image.dart';
+
 /// One code on a printable sheet: the text inside the code, and the caption
 /// printed under it.
 class SheetItem {
@@ -86,8 +88,8 @@ class SheetItem {
 /// Builds printable PDFs. The codes are drawn as vector shapes, so they stay
 /// sharp at any print size, and nothing is sent anywhere.
 ///
-/// The standard PDF fonts only cover Latin letters, so captions in other
-/// scripts are left out instead of printing as empty boxes.
+/// The standard PDF fonts only cover Latin letters, so text in other scripts is
+/// drawn as a picture with the phone's fonts (see [TextImage]).
 class PdfSheets {
   static const _cellWidth = 170.0;
   static const _cellHeight = 184.0;
@@ -108,25 +110,64 @@ class PdfSheets {
 
   static bool _latin(String s) => s.runes.every((r) => r <= 0xFF);
 
-  static String _clip(String s, int max) => s.length <= max ? s : '${s.substring(0, max - 1)}...';
+  static String _clip(String s, int max) => s.runes.length <= max
+      ? s
+      : '${String.fromCharCodes(s.runes.take(max - 1))}...';
+
+  static Future<pw.Widget> _text(
+    String text, {
+    required double size,
+    required double maxWidth,
+    bool bold = false,
+    int color = 0xFF000000,
+    int maxLines = 2,
+  }) async {
+    if (_latin(text)) {
+      return pw.Text(
+        text,
+        textAlign: pw.TextAlign.center,
+        maxLines: maxLines,
+        style: pw.TextStyle(
+          fontSize: size,
+          fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+          color: PdfColor.fromInt(color),
+        ),
+      );
+    }
+    final image = await TextImage.render(
+      text,
+      fontSize: size,
+      maxWidth: maxWidth,
+      bold: bold,
+      color: color,
+      maxLines: maxLines,
+    );
+    if (image == null) return pw.SizedBox();
+    return pw.Image(pw.MemoryImage(image.png), width: image.width, height: image.height);
+  }
 
   /// A4 pages of QR codes with captions, 3 across and 4 down (12 per page).
   static Future<Uint8List> qrGrid(List<SheetItem> items) async {
     final doc = pw.Document();
+    final captions = <pw.Widget>[
+      for (final item in items)
+        await _text(_clip(item.label, 48), size: 10, maxWidth: _cellWidth - 16),
+    ];
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(24),
         build: (context) => [
-          pw.Wrap(children: [for (final item in items) _cell(item)]),
+          pw.Wrap(children: [
+            for (var i = 0; i < items.length; i++) _cell(items[i], captions[i]),
+          ]),
         ],
       ),
     );
     return doc.save();
   }
 
-  static pw.Widget _cell(SheetItem item) {
-    final caption = _latin(item.label) ? _clip(item.label, 48) : '';
+  static pw.Widget _cell(SheetItem item, pw.Widget caption) {
     return pw.Container(
       width: _cellWidth,
       height: _cellHeight,
@@ -148,12 +189,7 @@ class PdfSheets {
             ),
           ),
           pw.SizedBox(height: 6),
-          pw.Text(
-            caption,
-            textAlign: pw.TextAlign.center,
-            maxLines: 2,
-            style: const pw.TextStyle(fontSize: 10),
-          ),
+          caption,
         ],
       ),
     );
@@ -165,13 +201,25 @@ class PdfSheets {
     required String qrData,
     required String ssid,
     String? password,
+    String title = 'Scan to join our Wi-Fi',
+    String networkLabel = 'Network',
+    String passwordLabel = 'Password',
+    String hint = "Open your phone's camera and point it at the code.",
   }) async {
     final doc = pw.Document();
-    final showSsid = ssid.isNotEmpty && _latin(ssid);
-    final printablePassword =
-        (password != null && password.isNotEmpty && _latin(password)) ? password : null;
-    const label = pw.TextStyle(fontSize: 13, color: PdfColors.grey700);
-    const value = pw.TextStyle(fontSize: 26, fontWeight: pw.FontWeight.bold);
+    const width = 500.0;
+    const grey = 0xFF616161;
+    Future<pw.Widget> small(String t, [double size = 13]) =>
+        _text(t, size: size, maxWidth: width, color: grey);
+    Future<pw.Widget> big(String t) =>
+        _text(t, size: 26, maxWidth: width, bold: true, maxLines: 3);
+
+    final heading = await _text(title, size: 34, maxWidth: width, bold: true);
+    final footer = await small(hint, 14);
+    final network = ssid.isEmpty ? null : [await small(networkLabel), await big(ssid)];
+    final secret = (password == null || password.isEmpty)
+        ? null
+        : [await small(passwordLabel), await big(password)];
 
     doc.addPage(
       pw.Page(
@@ -181,10 +229,7 @@ class PdfSheets {
           child: pw.Column(
             mainAxisAlignment: pw.MainAxisAlignment.center,
             children: [
-              pw.Text(
-                'Scan to join our Wi-Fi',
-                style: const pw.TextStyle(fontSize: 34, fontWeight: pw.FontWeight.bold),
-              ),
+              heading,
               pw.SizedBox(height: 28),
               pw.Container(
                 color: PdfColors.white,
@@ -197,21 +242,10 @@ class PdfSheets {
                 ),
               ),
               pw.SizedBox(height: 28),
-              if (showSsid) ...[
-                pw.Text('Network', style: label),
-                pw.Text(ssid, style: value),
-                pw.SizedBox(height: 14),
-              ],
-              if (printablePassword != null) ...[
-                pw.Text('Password', style: label),
-                pw.Text(printablePassword, style: value),
-                pw.SizedBox(height: 14),
-              ],
+              if (network != null) ...[...network, pw.SizedBox(height: 14)],
+              if (secret != null) ...[...secret, pw.SizedBox(height: 14)],
               pw.SizedBox(height: 10),
-              pw.Text(
-                "Open your phone's camera and point it at the code.",
-                style: const pw.TextStyle(fontSize: 14, color: PdfColors.grey700),
-              ),
+              footer,
             ],
           ),
         ),

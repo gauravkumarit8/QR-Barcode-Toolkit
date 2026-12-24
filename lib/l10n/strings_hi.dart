@@ -328,7 +328,7 @@ const Map<String, String> stringsHi = {
   'sheet.intro': 'हर लाइन में एक कोड। कॉमा से पहले कैप्शन लिखें, जैसे "Table 1, https://example.com/menu?t=1"। बिना कैप्शन वाली लाइन के नीचे उसी का टेक्स्ट छपता है।',
   'sheet.countNone': 'मुफ़्त: हर शीट पर {free} कोड तक। Pro: {limit} तक।',
   'sheet.count': 'कोड: {count} · पेज: {pages} (मुफ़्त: {free} तक, Pro: {limit} तक)',
-  'sheet.captionNote': 'कैप्शन केवल अंग्रेज़ी अक्षरों में छपते हैं। दूसरी लिपियों वाले कैप्शन छोड़ दिए जाते हैं, लेकिन कोड फिर भी काम करते हैं।',
+  'sheet.captionNote': 'कैप्शन उन सभी भाषाओं में प्रिंट होते हैं जिन्हें आपका फ़ोन दिखा सकता है।',
   'sheet.emptyInput': 'कम से कम एक लाइन लिखें या चिपकाएँ',
   'sheet.limitProUser': 'एक शीट में {limit} कोड तक आ सकते हैं। आपके पास {count} हैं।',
   'sheet.limitPro': '{limit} कोड तक की शीट (मुफ़्त: {free})',
@@ -388,4 +388,8 @@ const Map<String, String> stringsHi = {
   'scan.quantityMore': 'एक और',
   'scan.quantityLess': 'एक कम',
   'scan.batchTotal': 'कुल {total} आइटम',
+  'pdf.wifiTitle': 'हमारे Wi-Fi से जुड़ने के लिए स्कैन करें',
+  'pdf.network': 'नेटवर्क',
+  'pdf.password': 'पासवर्ड',
+  'pdf.wifiHint': 'अपने फ़ोन का कैमरा खोलें और उसे कोड पर रखें।',
 };

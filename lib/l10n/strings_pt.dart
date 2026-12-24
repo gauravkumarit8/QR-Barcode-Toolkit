@@ -328,7 +328,7 @@ const Map<String, String> stringsPt = {
   'sheet.intro': 'Um código por linha. Coloque um título antes de uma vírgula, como "Mesa 1, https://example.com/menu?t=1". Uma linha sem título é impressa com o próprio texto embaixo.',
   'sheet.countNone': 'Grátis: até {free} códigos por folha. Pro: até {limit}.',
   'sheet.count': 'Códigos: {count} · Páginas: {pages} (grátis: até {free}, Pro: até {limit})',
-  'sheet.captionNote': 'Os títulos são impressos só com letras do alfabeto inglês. Títulos em outros alfabetos são omitidos, mas os códigos funcionam normalmente.',
+  'sheet.captionNote': 'As legendas são impressas em qualquer idioma que seu celular consiga exibir.',
   'sheet.emptyInput': 'Digite ou cole pelo menos uma linha',
   'sheet.limitProUser': 'Uma folha comporta até {limit} códigos. Você tem {count}.',
   'sheet.limitPro': 'Folhas de até {limit} códigos (grátis: {free})',
@@ -388,4 +388,8 @@ const Map<String, String> stringsPt = {
   'scan.quantityMore': 'Mais um',
   'scan.quantityLess': 'Menos um',
   'scan.batchTotal': '{total} itens no total',
+  'pdf.wifiTitle': 'Escaneie para entrar no nosso Wi-Fi',
+  'pdf.network': 'Rede',
+  'pdf.password': 'Senha',
+  'pdf.wifiHint': 'Abra a câmera do seu celular e aponte para o código.',
 };

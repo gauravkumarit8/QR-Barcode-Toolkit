@@ -328,7 +328,7 @@ const Map<String, String> stringsFr = {
   'sheet.intro': 'Un code par ligne. Placez une légende avant une virgule, par exemple « Table 1, https://example.com/menu?t=1 ». Une ligne sans légende est imprimée avec son propre texte dessous.',
   'sheet.countNone': 'Gratuit : jusqu\'à {free} codes par planche. Pro : jusqu\'à {limit}.',
   'sheet.count': 'Codes : {count} · Pages : {pages} (gratuit : jusqu\'à {free}, Pro : jusqu\'à {limit})',
-  'sheet.captionNote': 'Les légendes s\'impriment uniquement en lettres latines de l\'alphabet anglais. Les légendes dans d\'autres écritures sont omises, mais les codes fonctionnent quand même.',
+  'sheet.captionNote': 'Les légendes s\'impriment dans toutes les langues que votre téléphone peut afficher.',
   'sheet.emptyInput': 'Saisissez ou collez au moins une ligne',
   'sheet.limitProUser': 'Une planche contient jusqu\'à {limit} codes. Vous en avez {count}.',
   'sheet.limitPro': 'Planches jusqu\'à {limit} codes (gratuit : {free})',
@@ -388,4 +388,8 @@ const Map<String, String> stringsFr = {
   'scan.quantityMore': 'Un de plus',
   'scan.quantityLess': 'Un de moins',
   'scan.batchTotal': '{total} articles au total',
+  'pdf.wifiTitle': 'Scannez pour rejoindre notre Wi-Fi',
+  'pdf.network': 'Réseau',
+  'pdf.password': 'Mot de passe',
+  'pdf.wifiHint': 'Ouvrez l\'appareil photo de votre téléphone et visez le code.',
 };
