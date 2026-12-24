@@ -34,6 +34,7 @@ class PaymentInfo {
   final String? payeeName;
   final String? payeeId; // UPI ID (VPA); UPI links only
   final String? place; // merchant city; EMV codes only
+  final String? country; // two-letter code; EMV codes only
   final String? amount; // digits only, e.g. "499.00"
   final String? currency; // e.g. "INR"
   final String? note;
@@ -44,11 +45,24 @@ class PaymentInfo {
     this.payeeName,
     this.payeeId,
     this.place,
+    this.country,
     this.amount,
     this.currency,
     this.note,
     this.isCollectRequest = false,
   });
+
+  /// The merchant's city and country, e.g. "Bangkok · \u{1F1F9}\u{1F1ED} TH".
+  /// A flag and code need no translation. Null when the code names neither.
+  String? get locationLabel {
+    final c = country;
+    final parts = [
+      if (place != null) place!,
+      if (c != null)
+        '${String.fromCharCodes(c.codeUnits.map((u) => 0x1F1E6 + u - 0x41))} $c',
+    ];
+    return parts.isEmpty ? null : parts.join(' \u00B7 ');
+  }
 
   /// "₹499.00", "25.00 BRL", or null when the code sets no amount.
   String? get amountLabel {
@@ -296,6 +310,44 @@ class ScanContent {
     '710': 'ZAR',
     '392': 'JPY',
     '156': 'CNY',
+    '704': 'VND',
+    '344': 'HKD',
+    '901': 'TWD',
+    '410': 'KRW',
+    '446': 'MOP',
+    '116': 'KHR',
+    '418': 'LAK',
+    '104': 'MMK',
+    '096': 'BND',
+    '586': 'PKR',
+    '050': 'BDT',
+    '144': 'LKR',
+    '524': 'NPR',
+    '036': 'AUD',
+    '554': 'NZD',
+    '124': 'CAD',
+    '756': 'CHF',
+    '484': 'MXN',
+    '032': 'ARS',
+    '152': 'CLP',
+    '170': 'COP',
+    '604': 'PEN',
+    '858': 'UYU',
+    '404': 'KES',
+    '566': 'NGN',
+    '818': 'EGP',
+    '634': 'QAR',
+    '414': 'KWD',
+    '048': 'BHD',
+    '512': 'OMR',
+    '949': 'TRY',
+    '643': 'RUB',
+    '752': 'SEK',
+    '578': 'NOK',
+    '208': 'DKK',
+    '985': 'PLN',
+    '203': 'CZK',
+    '348': 'HUF',
   };
 
   /// EMVCo merchant-presented QR: a run of tag(2) length(2) value fields that
@@ -318,10 +370,12 @@ class ScanContent {
 
     final amount = _clean(tags['54']);
     final code = _clean(tags['53']);
+    final country = _clean(tags['58'])?.toUpperCase();
     return PaymentInfo(
       scheme: 'emv',
       payeeName: _clean(tags['59']),
       place: _clean(tags['60']),
+      country: (country != null && RegExp(r'^[A-Z]{2}$').hasMatch(country)) ? country : null,
       amount: (amount != null && RegExp(r'^\d+(\.\d+)?$').hasMatch(amount)) ? amount : null,
       currency: code == null ? null : (_emvCurrencies[code] ?? 'code $code'),
     );

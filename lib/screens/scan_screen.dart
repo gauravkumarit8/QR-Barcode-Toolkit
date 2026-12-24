@@ -1493,7 +1493,7 @@ class _ResultPanel extends StatelessWidget {
                 ?.copyWith(fontWeight: FontWeight.bold),
           ),
           if (pay.payeeId != null) SelectableText(AppStrings.of(context).t('scan.upiId', {'value': pay.payeeId})),
-          if (pay.place != null) Text(pay.place!),
+          if (pay.locationLabel != null) Text(pay.locationLabel!),
           Text(pay.amountLabel != null
               ? AppStrings.of(context).t('scan.amount', {'value': pay.amountLabel})
               : AppStrings.of(context).t('scan.amountChoose')),

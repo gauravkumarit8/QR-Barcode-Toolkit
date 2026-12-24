@@ -126,6 +126,20 @@ void main() {
   });
 
   group('ScanContent.parse — EMVCo merchant QR', () {
+    test('shows currency and country for codes from other countries', () {
+      const cases = {'764': 'TH', '702': 'SG', '360': 'ID', '704': 'VN'};
+      const currencies = {'764': 'THB', '702': 'SGD', '360': 'IDR', '704': 'VND'};
+      cases.forEach((number, country) {
+        final p = ScanContent.parse(
+                '0002015303${number}5802${country}5904Shop6004City6304ABCD')
+            .payment!;
+        expect(p.currency, currencies[number]);
+        expect(p.country, country);
+        expect(p.locationLabel, startsWith('City'));
+        expect(p.locationLabel, endsWith(country));
+      });
+    });
+
     // Tags: 00=01, 01=11, 53=356 (INR), 54=100.00, 58=IN, 59=Shop, 60=Delhi, 63=CRC.
     const emv = '00020101021153033565406100.005802IN5904Shop6005Delhi6304ABCD';
 
