@@ -120,7 +120,7 @@ class _PrintSheetScreenState extends State<PrintSheetScreen> {
             ),
             const SizedBox(height: 8),
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
                 onPressed: _busy ? null : _addSeries,
                 icon: const Icon(Icons.format_list_numbered),

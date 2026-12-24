@@ -435,8 +435,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       direction: DismissDirection.endToStart,
                       background: Container(
                         color: Theme.of(context).colorScheme.errorContainer,
-                        alignment: Alignment.centerRight,
-                        padding: const EdgeInsets.only(right: 20),
+                        alignment: AlignmentDirectional.centerEnd,
+                        padding: const EdgeInsetsDirectional.only(end: 20),
                         child: const Icon(Icons.delete_outline),
                       ),
                       onDismissed: (_) => _deleteWithUndo(item),
@@ -564,7 +564,7 @@ class _DetailSheet extends StatelessWidget {
           if (item.tag.isNotEmpty) ...[
             const SizedBox(height: 4),
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: Chip(
                 avatar: const Icon(Icons.label_outline, size: 16),
                 label: Text(item.tag),

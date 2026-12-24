@@ -1,4 +1,4 @@
-/// Arabic. Not offered in the app yet: needs a right-to-left check.
+/// Arabic (right-to-left). Every key must match strings_en.dart.
 const Map<String, String> stringsAr = {
   'link.ip': 'يشير هذا الرابط مباشرةً إلى عنوان IP وليس إلى اسم موقع عادي.',
   'link.lookalikeChars': 'يستخدم عنوان الويب هذا أحرفًا قد تجعله يبدو كموقع آخر موثوق.',

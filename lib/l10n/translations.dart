@@ -1,3 +1,4 @@
+import 'strings_ar.dart';
 import 'strings_en.dart';
 import 'strings_es.dart';
 import 'strings_pt.dart';
@@ -16,7 +17,7 @@ import 'strings_hi.dart';
 ///    on screen instead of crashing.
 /// Placeholders such as {email} are replaced from the `args` map.
 class Translations {
-  static const List<String> languageCodes = ['en', 'es', 'pt', 'fr', 'de', 'id', 'hi'];
+  static const List<String> languageCodes = ['en', 'es', 'pt', 'fr', 'de', 'id', 'hi', 'ar'];
 
   /// Each language written in its own language, for the language picker.
   static const Map<String, String> languageNames = {
@@ -27,6 +28,7 @@ class Translations {
     'de': 'Deutsch',
     'id': 'Bahasa Indonesia',
     'hi': 'हिन्दी',
+    'ar': 'العربية',
   };
 
   static const Map<String, Map<String, String>> _tables = {
@@ -37,6 +39,7 @@ class Translations {
     'de': stringsDe,
     'id': stringsId,
     'hi': stringsHi,
+    'ar': stringsAr,
   };
 
   /// Returns [code] if it is a supported language, otherwise 'en'.

@@ -1590,7 +1590,7 @@ class _ResultPanel extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsetsDirectional.only(end: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
