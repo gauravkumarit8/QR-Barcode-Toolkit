@@ -1,7 +1,6 @@
 # Screenshot captions
 
 One caption per screenshot, in this order: link preview, link warning, payment check, scanner, generator, history.
-Publish the Arabic set only after Arabic is switched on in the app.
 
 ## en-US
 

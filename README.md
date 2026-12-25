@@ -4,7 +4,7 @@ An offline-first QR and barcode scanner and generator for Android, built with Fl
 Scanning, generating and history work on the device: no account, no server of ours.
 
 - Package: `qr_barcode_toolkit` · Android id: `com.grv.qr_barcode_toolkit`
-- Languages (7): English, Spanish, Portuguese, French, German, Indonesian, Hindi
+- Languages (8): English, Spanish, Portuguese, French, German, Indonesian, Hindi, Arabic
 - Model: free with ads (Google AdMob: banner, native, rewarded) plus a one-time Pro purchase, no subscription
 
 ## What it does
@@ -59,13 +59,13 @@ use). Restrict the key to the Web Risk API and cap the quota; assume any key in 
 | `android/` | Kotlin: Wi-Fi connect, shared images, Quick Settings tile, home-screen widget, launcher shortcut |
 | `test/` | Unit tests for the rules above |
 | `docs/` | Privacy policy page |
-| `store_listing/`, `store_assets/` | Play Store texts (7 languages) and graphics |
+| `store_listing/`, `store_assets/` | Play Store texts (8 languages) and graphics |
 
 ## Translations
 
 Use `AppStrings.of(context).t('key', {args})`. Every key must exist in all 7 files with the same `{placeholders}`
 and no key may appear twice (`test/translations_test.dart` checks this). Keep `const` away from translated text.
-Hindi and Portuguese texts should be read by a native speaker before a store release.
+Arabic, Hindi and Portuguese texts should be read by a native speaker before a store release.
 
 ## More documents
 

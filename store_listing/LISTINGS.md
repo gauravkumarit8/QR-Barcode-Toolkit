@@ -1,7 +1,7 @@
-# Google Play store listings (7 languages)
+# Google Play store listings (8 languages)
 Paste each block into Play Console > Grow > Store presence > Main store listing > Manage translations.
 Limits: title 30 characters, short description 80, full description 4000. Counts below are exact.
-**Before publishing:** have a native speaker read the Hindi and Portuguese (and ideally the others). Add the privacy policy URL, which must be the updated policy (see PLAY_CONSOLE_CHECKLIST.md).
+**Before publishing:** have a native speaker read the Arabic, Hindi and Portuguese (and ideally the others). Add the privacy policy URL, which must be the updated policy (see PLAY_CONSOLE_CHECKLIST.md).
 **Title choice:** these titles use plain descriptive words. Avoid adding "Safe", "Best" or "#1" to the title: Play's metadata policy rejects performance and ranking claims, and "safe" would promise more than the heuristic checks can deliver. The safety angle is in the short description instead.
 
 ---
@@ -56,7 +56,7 @@ QUICK ACCESS
 • Home-screen widget, app-icon shortcut and Quick Settings tile open the scanner fast
 
 AVAILABLE IN
-English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी
+English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية
 
 FREE WITH ADS, OPTIONAL PRO
 The app is free and shows ads. Pro is a one-time purchase with no subscription. It removes ads, lifts the history limit and unlocks styled codes, print-quality export and CSV export. Free users can watch a short ad to use one of those once.
@@ -119,7 +119,7 @@ ACCESO RÁPIDO
 • Un widget en la pantalla de inicio, un acceso directo en el icono de la app y un mosaico de Ajustes rápidos abren el escáner enseguida
 
 DISPONIBLE EN
-English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी
+English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية
 
 GRATIS CON ANUNCIOS, PRO OPCIONAL
 La app es gratuita y muestra anuncios. Pro es un pago único, sin suscripción. Quita los anuncios, elimina el límite del historial y desbloquea los códigos con estilo, la exportación en calidad de impresión y la exportación a CSV. Los usuarios gratuitos pueden ver un anuncio corto para usar una de esas funciones una vez.
@@ -182,7 +182,7 @@ ACESSO RÁPIDO
 • Widget na tela inicial, atalho no ícone do app e bloco de Configurações rápidas abrem o leitor rapidamente
 
 DISPONÍVEL EM
-English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी
+English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية
 
 GRÁTIS COM ANÚNCIOS, PRO OPCIONAL
 O app é gratuito e mostra anúncios. O Pro é uma compra única, sem assinatura. Ele remove os anúncios, tira o limite do histórico e libera códigos estilizados, exportação em qualidade de impressão e exportação para CSV. Quem usa a versão gratuita pode assistir a um anúncio curto para usar um desses recursos uma vez.
@@ -245,7 +245,7 @@ ACCÈS RAPIDE
 • Un widget d'écran d'accueil, un raccourci sur l'icône de l'appli et une tuile des réglages rapides ouvrent le scanner en un instant
 
 DISPONIBLE EN
-English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी
+English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية
 
 GRATUIT AVEC PUBLICITÉS, PRO FACULTATIF
 L'appli est gratuite et affiche des publicités. Pro est un achat unique, sans abonnement. Il supprime les publicités, lève la limite de l'historique et débloque les codes personnalisés, l'export en qualité d'impression et l'export CSV. Les utilisateurs gratuits peuvent regarder une courte publicité pour utiliser l'une de ces fonctions une fois.
@@ -308,7 +308,7 @@ SCHNELLZUGRIFF
 • Homescreen-Widget, App-Symbol-Verknüpfung und Schnelleinstellungs-Kachel öffnen den Scanner sofort
 
 VERFÜGBAR IN
-English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी
+English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية
 
 KOSTENLOS MIT WERBUNG, OPTIONAL PRO
 Die App ist kostenlos und zeigt Werbung. Pro ist ein Einmalkauf ohne Abo. Es entfernt die Werbung, hebt das Verlaufslimit auf und schaltet gestaltete Codes, Export in Druckqualität und CSV-Export frei. Wer die kostenlose Version nutzt, kann eine kurze Werbung ansehen, um eine dieser Funktionen einmal zu verwenden.
@@ -371,7 +371,7 @@ AKSES CEPAT
 • Widget layar utama, pintasan ikon aplikasi, dan kartu Pengaturan Cepat membuka pemindai dengan cepat
 
 TERSEDIA DALAM
-English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी
+English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية
 
 GRATIS DENGAN IKLAN, PRO OPSIONAL
 Aplikasi ini gratis dan menampilkan iklan. Pro adalah pembelian satu kali tanpa langganan. Pro menghapus iklan, menghilangkan batas riwayat, dan membuka kode bergaya, ekspor kualitas cetak, serta ekspor CSV. Pengguna gratis dapat menonton iklan singkat untuk memakai salah satu fitur itu satu kali.
@@ -434,7 +434,7 @@ QR कोड और बारकोड स्कैन करें, जाँ�
 • होम स्क्रीन विजेट, ऐप आइकन शॉर्टकट और क्विक सेटिंग्स टाइल से स्कैनर तुरंत खुलता है
 
 उपलब्ध भाषाएँ
-English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी
+English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية
 
 विज्ञापनों के साथ मुफ़्त, वैकल्पिक Pro
 ऐप मुफ़्त है और इसमें विज्ञापन दिखते हैं। Pro एक बार की खरीद है, सब्सक्रिप्शन नहीं। यह विज्ञापन हटाता है, इतिहास की सीमा हटाता है और स्टाइल किए कोड, प्रिंट क्वालिटी एक्सपोर्ट और CSV एक्सपोर्ट खोलता है। मुफ़्त उपयोगकर्ता इनमें से कोई एक सुविधा एक बार इस्तेमाल करने के लिए छोटा विज्ञापन देख सकते हैं।
@@ -448,8 +448,6 @@ English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन�
 ---
 
 ## Arabic (ar)
-
-Publish only after Arabic is switched on in the app.
 
 **Title** (28/30)
 
