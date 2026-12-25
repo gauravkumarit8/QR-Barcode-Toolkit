@@ -1,4 +1,4 @@
-/// Japanese. Not offered in the app yet.
+/// Japanese. Every key must match strings_en.dart.
 const Map<String, String> stringsJa = {
   'link.ip': 'このリンクは通常のサイト名ではなく、IPアドレスに直接つながります。',
   'link.lookalikeChars': 'このアドレスには、信頼できる別のサイトのように見せかける可能性のある文字が使われています。',

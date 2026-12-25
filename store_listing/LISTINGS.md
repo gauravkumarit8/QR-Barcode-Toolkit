@@ -1,4 +1,4 @@
-# Google Play store listings (8 languages)
+# Google Play store listings (9 languages)
 Paste each block into Play Console > Grow > Store presence > Main store listing > Manage translations.
 Limits: title 30 characters, short description 80, full description 4000. Counts below are exact.
 **Before publishing:** have a native speaker read the Arabic, Hindi and Portuguese (and ideally the others). Add the privacy policy URL, which must be the updated policy (see PLAY_CONSOLE_CHECKLIST.md).
@@ -56,7 +56,7 @@ QUICK ACCESS
 • Home-screen widget, app-icon shortcut and Quick Settings tile open the scanner fast
 
 AVAILABLE IN
-English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية
+English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية, 日本語
 
 FREE WITH ADS, OPTIONAL PRO
 The app is free and shows ads. Pro is a one-time purchase with no subscription. It removes ads, lifts the history limit and unlocks styled codes, print-quality export and CSV export. Free users can watch a short ad to use one of those once.
@@ -119,7 +119,7 @@ ACCESO RÁPIDO
 • Un widget en la pantalla de inicio, un acceso directo en el icono de la app y un mosaico de Ajustes rápidos abren el escáner enseguida
 
 DISPONIBLE EN
-English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية
+English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية, 日本語
 
 GRATIS CON ANUNCIOS, PRO OPCIONAL
 La app es gratuita y muestra anuncios. Pro es un pago único, sin suscripción. Quita los anuncios, elimina el límite del historial y desbloquea los códigos con estilo, la exportación en calidad de impresión y la exportación a CSV. Los usuarios gratuitos pueden ver un anuncio corto para usar una de esas funciones una vez.
@@ -182,7 +182,7 @@ ACESSO RÁPIDO
 • Widget na tela inicial, atalho no ícone do app e bloco de Configurações rápidas abrem o leitor rapidamente
 
 DISPONÍVEL EM
-English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية
+English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية, 日本語
 
 GRÁTIS COM ANÚNCIOS, PRO OPCIONAL
 O app é gratuito e mostra anúncios. O Pro é uma compra única, sem assinatura. Ele remove os anúncios, tira o limite do histórico e libera códigos estilizados, exportação em qualidade de impressão e exportação para CSV. Quem usa a versão gratuita pode assistir a um anúncio curto para usar um desses recursos uma vez.
@@ -245,7 +245,7 @@ ACCÈS RAPIDE
 • Un widget d'écran d'accueil, un raccourci sur l'icône de l'appli et une tuile des réglages rapides ouvrent le scanner en un instant
 
 DISPONIBLE EN
-English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية
+English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية, 日本語
 
 GRATUIT AVEC PUBLICITÉS, PRO FACULTATIF
 L'appli est gratuite et affiche des publicités. Pro est un achat unique, sans abonnement. Il supprime les publicités, lève la limite de l'historique et débloque les codes personnalisés, l'export en qualité d'impression et l'export CSV. Les utilisateurs gratuits peuvent regarder une courte publicité pour utiliser l'une de ces fonctions une fois.
@@ -308,7 +308,7 @@ SCHNELLZUGRIFF
 • Homescreen-Widget, App-Symbol-Verknüpfung und Schnelleinstellungs-Kachel öffnen den Scanner sofort
 
 VERFÜGBAR IN
-English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية
+English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية, 日本語
 
 KOSTENLOS MIT WERBUNG, OPTIONAL PRO
 Die App ist kostenlos und zeigt Werbung. Pro ist ein Einmalkauf ohne Abo. Es entfernt die Werbung, hebt das Verlaufslimit auf und schaltet gestaltete Codes, Export in Druckqualität und CSV-Export frei. Wer die kostenlose Version nutzt, kann eine kurze Werbung ansehen, um eine dieser Funktionen einmal zu verwenden.
@@ -371,7 +371,7 @@ AKSES CEPAT
 • Widget layar utama, pintasan ikon aplikasi, dan kartu Pengaturan Cepat membuka pemindai dengan cepat
 
 TERSEDIA DALAM
-English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية
+English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية, 日本語
 
 GRATIS DENGAN IKLAN, PRO OPSIONAL
 Aplikasi ini gratis dan menampilkan iklan. Pro adalah pembelian satu kali tanpa langganan. Pro menghapus iklan, menghilangkan batas riwayat, dan membuka kode bergaya, ekspor kualitas cetak, serta ekspor CSV. Pengguna gratis dapat menonton iklan singkat untuk memakai salah satu fitur itu satu kali.
@@ -434,7 +434,7 @@ QR कोड और बारकोड स्कैन करें, जाँ�
 • होम स्क्रीन विजेट, ऐप आइकन शॉर्टकट और क्विक सेटिंग्स टाइल से स्कैनर तुरंत खुलता है
 
 उपलब्ध भाषाएँ
-English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية
+English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन्दी, العربية, 日本語
 
 विज्ञापनों के साथ मुफ़्त, वैकल्पिक Pro
 ऐप मुफ़्त है और इसमें विज्ञापन दिखते हैं। Pro एक बार की खरीद है, सब्सक्रिप्शन नहीं। यह विज्ञापन हटाता है, इतिहास की सीमा हटाता है और स्टाइल किए कोड, प्रिंट क्वालिटी एक्सपोर्ट और CSV एक्सपोर्ट खोलता है। मुफ़्त उपयोगकर्ता इनमें से कोई एक सुविधा एक बार इस्तेमाल करने के लिए छोटा विज्ञापन देख सकते हैं।
@@ -496,4 +496,56 @@ English, Español, Português, Français, Deutsch, Bahasa Indonesia, हिन�
 • بلا حساب وبلا خادم خاص بنا. لا تُحفظ صور الكاميرا ولا تُرفع.
 • الإعلانات من Google AdMob وقد تستخدم معرّفات الجهاز. يمكنك إدارة موافقتك من الإعدادات.
 • اقرأ سياسة الخصوصية المرتبطة بهذه الصفحة لمعرفة التفاصيل.
+```
+
+---
+
+## Japanese (ja-JP)
+
+**Title** (15/30)
+
+```
+QR・バーコードリーダーと作成
+```
+
+**Short description** (40/80)
+
+```
+開く前にリンク先を確認。QRコードとバーコードの読み取りと作成。アカウント不要。
+```
+
+**Full description** (719/4000)
+
+```
+QRコードとバーコードを読み取り、確認し、作成できます。読み取りと履歴はオフラインで使え、アカウントは不要です。
+
+開く前に確認
+• リンクを開く前にアドレス全体を表示
+• 有名ブランドに似せたサイト、短縮リンク、怪しい末尾を警告
+• 支払いコード（UPI、Pix、SEPA）は支払先を表示
+• パスワードのないWi-Fi、暗号資産、定型SMSなどにも注意を表示
+• 任意のオンライン確認（Google Web Risk、初期設定はオフ）
+これらの確認は一般的な手口の発見に役立ちますが、リンクの安全を保証するものではありません。
+
+読み取り
+• QRコード、EAN、UPC、Code 128、ITF、Data Matrix、PDF417、Aztecなど
+• カメラ、ギャラリー、他のアプリから共有した画像に対応
+• 一括読み取り、ズーム、ライト
+
+作成
+• テキスト、リンク、Wi-Fi、連絡先、予定、地図の位置など
+• 色やロゴを使ったデザイン、PNGとSVGの保存
+• 印刷用のコードシートとWi-Fi案内（PDF）
+
+履歴
+• 端末内に保存。検索、お気に入り、メモ、ラベル
+• テキストでのバックアップと復元、CSV書き出し
+
+料金
+広告付きの無料アプリです。Proは買い切りで定期購入はありません。広告を削除し、履歴の上限をなくし、デザインコード、印刷品質の書き出し、CSV書き出しが使えます。
+
+プライバシー
+• アカウントも独自サーバーもありません。カメラ画像は保存もアップロードもしません。
+• 広告はGoogle AdMobを使い、端末の識別子を利用することがあります。
+• 詳しくはプライバシーポリシーをご覧ください。
 ```

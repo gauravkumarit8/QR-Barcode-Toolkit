@@ -6,6 +6,7 @@ import 'strings_fr.dart';
 import 'strings_de.dart';
 import 'strings_id.dart';
 import 'strings_hi.dart';
+import 'strings_ja.dart';
 
 /// Looks up UI text by key for a language, with English as the fallback.
 /// Pure Dart (no Flutter), so it can be unit tested.
@@ -17,7 +18,7 @@ import 'strings_hi.dart';
 ///    on screen instead of crashing.
 /// Placeholders such as {email} are replaced from the `args` map.
 class Translations {
-  static const List<String> languageCodes = ['en', 'es', 'pt', 'fr', 'de', 'id', 'hi', 'ar'];
+  static const List<String> languageCodes = ['en', 'es', 'pt', 'fr', 'de', 'id', 'hi', 'ar', 'ja'];
 
   /// Each language written in its own language, for the language picker.
   static const Map<String, String> languageNames = {
@@ -29,6 +30,7 @@ class Translations {
     'id': 'Bahasa Indonesia',
     'hi': 'हिन्दी',
     'ar': 'العربية',
+    'ja': '日本語',
   };
 
   static const Map<String, Map<String, String>> _tables = {
@@ -40,6 +42,7 @@ class Translations {
     'id': stringsId,
     'hi': stringsHi,
     'ar': stringsAr,
+    'ja': stringsJa,
   };
 
   /// Returns [code] if it is a supported language, otherwise 'en'.

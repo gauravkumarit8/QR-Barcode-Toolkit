@@ -21,6 +21,7 @@ class AppStrings {
     Locale('id'),
     Locale('hi'),
     Locale('ar'),
+    Locale('ja'),
   ];
 
   static const LocalizationsDelegate<AppStrings> delegate = _AppStringsDelegate();

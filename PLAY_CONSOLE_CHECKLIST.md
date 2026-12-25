@@ -74,7 +74,7 @@ policy at the URL in section 8, and the in-app text must all say the same
 thing. Do not describe the app as collecting "no data".
 
 ## 6. Store listing copy
-Ready-made listings for all 8 languages are in `store_listing/LISTINGS.md`
+Ready-made listings for all 9 languages are in `store_listing/LISTINGS.md`
 (title, short and full description; lengths already checked against Play's
 limits). Have a native speaker read the Arabic, Hindi and Portuguese first.
 

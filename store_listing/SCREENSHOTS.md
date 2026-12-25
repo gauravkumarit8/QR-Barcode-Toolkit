@@ -73,3 +73,12 @@ One caption per screenshot, in this order: link preview, link warning, payment c
 4. امسح رموز QR والباركود
 5. أنشئ رموزًا لشبكة Wi-Fi والأحداث وغيرها
 6. سجل مع ملاحظات ووسوم
+
+## ja-JP
+
+1. 開く前にQRのリンク先を確認
+2. 怪しいリンクを警告
+3. 支払先をしっかり確認
+4. QRコードもバーコードも読み取り
+5. Wi-Fiや予定のコードを作成
+6. メモとラベルで履歴を整理
